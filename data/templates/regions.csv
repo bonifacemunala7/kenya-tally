@@ -1,0 +1,4 @@
+level,code,name,parent_code,registered
+county,001,Mombasa,,642362
+constituency,001,Changamwe,001,90000
+ward,0001,Port Reitz,001,20000

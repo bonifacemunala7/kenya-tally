@@ -1,0 +1,74 @@
+race,county,ward,issue,detail
+mca,Baringo,Ravine,vote count not a number: 'NO CONTEST',Julius Kimutai Ngotie (UDA)
+mca,Embu,Central Ward,votes are more than 85% of the ward's registered voters,"Njiru, Edwin Muriithi (TSP): 48,444 of 17,035"
+mca,Garissa,Sabena,vote count not a number: 'NO CONTEST',Abdi Issa Aden (NAP-K)
+mca,Kakamega,Mumias North,no winner in the source (postponed),
+mca,Kakamega,Shianda Marenyo,ward name not in the IEBC ward list for this county,"Obonyo Geoffrey Ondiro (Orange Democratic Party, 4,464)"
+mca,Kakamega,Marenyo - Shianda,no row in the source for this ward,
+mca,Kisii,Chitago Borabu,ward name not in the IEBC ward list for this county,"Nyambane Felix Ombati (Independent (IND), 2,493)"
+mca,Kisii,Borabu / Chitago,no row in the source for this ward,
+mca,Kitui,Kyome/Thaana,no winner in the source (Election Postponed),
+mca,Meru,Antuambui,no row in the source for this ward,
+mca,Meru,Ntunene,no row in the source for this ward,
+mca,Meru,Antubetwe Kiongo,no row in the source for this ward,
+mca,Meru,Naathu,no row in the source for this ward,
+mca,Meru,Amwathi,no row in the source for this ward,
+mca,Meru,Athwana,no row in the source for this ward,
+mca,Meru,Akithii,no row in the source for this ward,
+mca,Meru,Kianjai,no row in the source for this ward,
+mca,Meru,Nkomo,no row in the source for this ward,
+mca,Meru,Mbeu,no row in the source for this ward,
+mca,Meru,Thangatha,no row in the source for this ward,
+mca,Meru,Mikinduri,no row in the source for this ward,
+mca,Meru,Kiguchwa,no row in the source for this ward,
+mca,Meru,Muthara,no row in the source for this ward,
+mca,Meru,Karama,no row in the source for this ward,
+mca,Meru,Municipality,no row in the source for this ward,
+mca,Meru,Ntima East,no row in the source for this ward,
+mca,Meru,Ntima West,no row in the source for this ward,
+mca,Meru,Nyaki West,no row in the source for this ward,
+mca,Meru,Nyaki East,no row in the source for this ward,
+mca,Meru,Timau,no row in the source for this ward,
+mca,Meru,Kisima,no row in the source for this ward,
+mca,Meru,Kiirua/Naari,no row in the source for this ward,
+mca,Meru,Ruiri/Rwarera,no row in the source for this ward,
+mca,Meru,Mwanganthia,no row in the source for this ward,
+mca,Meru,Abothuguchi Central,no row in the source for this ward,
+mca,Meru,Abothuguchi West,no row in the source for this ward,
+mca,Meru,Kiagu,no row in the source for this ward,
+mca,Meru,Kibirichia,no row in the source for this ward,
+mca,Meru,Mitunguu,no row in the source for this ward,
+mca,Meru,Igoji East,no row in the source for this ward,
+mca,Meru,Igoji West,no row in the source for this ward,
+mca,Meru,Abogeta East,no row in the source for this ward,
+mca,Meru,Abogeta West,no row in the source for this ward,
+mca,Meru,Nkuene,no row in the source for this ward,
+mca,Migori,Oruba Ragana,ward name not in the IEBC ward list for this county,"Onyancha, Beatrice Akomo (ODM, 7,120)"
+mca,Migori,Ragana-Oruba,no row in the source for this ward,
+mca,Mombasa,Frere Town,no vote count printed,Salim Maryam Sharif (ODM)
+mca,Mombasa,Ziwa La Ng'Ombe,no vote count printed,Athuman Hamisi Nyota (ODM)
+mca,Mombasa,Mkomani,no vote count printed,Murimi Eliud Kimari (ODM)
+mca,Mombasa,Kongowea,no vote count printed,Muigai Samwel Mwaura (UDA)
+mca,Mombasa,Kadzandani,no vote count printed,Mote Fatuma Swaleh (UDA)
+mca,Mombasa,Mtongwe,no vote count printed,Kimuswa Nusura Mwinyi (ODM)
+mca,Mombasa,Shika Adabu,no vote count printed,Kambi Mwalimu Juma (ODM)
+mca,Mombasa,Bofu,no vote count printed,Manuari Juma Seif (ODM)
+mca,Mombasa,Likoni,no vote count printed,Mwamwiri Athman Rama (ODM)
+mca,Mombasa,Timbwani,no vote count printed,Mbaya Hamisi Salim (ODM)
+mca,Mombasa,Mji Wa Kale/Makadara,no vote count printed,Hussein Abdirahman Abdikadir (ODM)
+mca,Mombasa,Tudor,no vote count printed,Baloo Samir Gulamabbass (UDA)
+mca,Mombasa,Tononoka,no vote count printed,Sharif Ali Omar (ODM)
+mca,Mombasa,Shimanzi/Ganjoni,no vote count printed,Mumba Prischilla Mema (ODM)
+mca,Mombasa,Majengo,no vote count printed,Khamis Ahmed Khamis Salim (ODM)
+mca,Nairobi City,Kwa Njenga,no winner in the source (Election Postponed; no MCA declared),
+mca,Nairobi City,Dandora Area Ii,ward name not in the IEBC ward list for this county,"Ongwae Silas Matara (JP, 5,326)"
+mca,Nairobi City,Utawala,no winner in the source (Election Postponed; no MCA declared),
+mca,Nairobi City,K.South,ward name not in the IEBC ward list for this county,"Mbatia Robert (JP, 10,656)"
+mca,Nairobi City,Dandora Area Ii,no row in the source for this ward,
+mca,Nairobi City,Kariobangi South,no row in the source for this ward,
+mca,Narok,Ololmasani,no winner in the source (restated),
+mca,Nyamira,Township,ward name printed more than once in the source,"Masira Duke Oyagi (ODM, 2,884)"
+mca,Siaya,South Gem,no winner in the source (Election Postponed),
+mca,Turkana,Kotaruk/Lobei,no vote count printed,Lobei Lemuya Anarclet Esekhon (FORD-K)
+mca,Wajir,Wagalla/Ganyurey,ward name not in the IEBC ward list for this county,"Abdi Ibrahim Hussein (MCCP, 1853)"
+mca,Wajir,Ganyure/Wagalla,no row in the source for this ward,

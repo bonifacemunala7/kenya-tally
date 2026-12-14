@@ -1,0 +1,1788 @@
+level,code,name,parent_code,registered
+county,001,Mombasa,,642362
+county,002,Kwale,,328316
+county,003,Kilifi,,588842
+county,004,Tana River,,141110
+county,005,Lamu,,81468
+county,006,Taita Taveta,,182126
+county,007,Garissa,,201513
+county,008,Wajir,,207767
+county,009,Mandera,,217034
+county,010,Marsabit,,166944
+county,011,Isiolo,,89535
+county,012,Meru,,772573
+county,013,Tharaka-Nithi,,231966
+county,014,Embu,,334684
+county,015,Kitui,,532833
+county,016,Machakos,,687691
+county,017,Makueni,,479516
+county,018,Nyandarua,,361217
+county,019,Nyeri,,482000
+county,020,Kirinyaga,,376137
+county,021,Murang'a,,621027
+county,022,Kiambu,,1275168
+county,023,Turkana,,238554
+county,024,West Pokot,,220042
+county,025,Samburu,,100052
+county,026,Trans Nzoia,,399230
+county,027,Uasin Gishu,,506317
+county,028,Elgeyo/Marakwet,,213904
+county,029,Nandi,,406393
+county,030,Baringo,,281107
+county,031,Laikipia,,263273
+county,032,Nakuru,,1055515
+county,033,Narok,,398852
+county,034,Kajiado,,463389
+county,035,Kericho,,428126
+county,036,Bomet,,377023
+county,037,Kakamega,,844709
+county,038,Vihiga,,310063
+county,039,Bungoma,,646612
+county,040,Busia,,416818
+county,041,Siaya,,533602
+county,042,Kisumu,,607496
+county,043,Homa Bay,,551111
+county,044,Migori,,469053
+county,045,Kisii,,637111
+county,046,Nyamira,,323283
+county,047,Nairobi City,,2416551
+constituency,001,Changamwe,001,93561
+constituency,002,Jomvu,001,75085
+constituency,003,Kisauni,001,135276
+constituency,004,Nyali,001,124253
+constituency,005,Likoni,001,94764
+constituency,006,Mvita,001,118974
+constituency,007,Msambweni,002,82261
+constituency,008,Lungalunga,002,64854
+constituency,009,Matuga,002,83015
+constituency,010,Kinango,002,98123
+constituency,011,Kilifi North,003,116742
+constituency,012,Kilifi South,003,97696
+constituency,013,Kaloleni,003,73009
+constituency,014,Rabai,003,59165
+constituency,015,Ganze,003,67257
+constituency,016,Malindi,003,94605
+constituency,017,Magarini,003,80128
+constituency,018,Garsen,004,55453
+constituency,019,Galole,004,39965
+constituency,020,Bura,004,45678
+constituency,021,Lamu East,005,22047
+constituency,022,Lamu West,005,59406
+constituency,023,Taveta,006,41031
+constituency,024,Wundanyi,006,35008
+constituency,025,Mwatate,006,44411
+constituency,026,Voi,006,61377
+constituency,027,Garissa Township,007,53253
+constituency,028,Balambala,007,26085
+constituency,029,Lagdera,007,26949
+constituency,030,Dadaab,007,38185
+constituency,031,Fafi,007,27335
+constituency,032,Ijara,007,29666
+constituency,033,Wajir North,008,33927
+constituency,034,Wajir East,008,35794
+constituency,035,Tarbaj,008,25267
+constituency,036,Wajir West,008,31334
+constituency,037,Eldas,008,23359
+constituency,038,Wajir South,008,58077
+constituency,039,Mandera West,009,37637
+constituency,040,Banissa,009,32703
+constituency,041,Mandera North,009,45216
+constituency,042,Mandera South,009,34691
+constituency,043,Mandera East,009,48219
+constituency,044,Lafey,009,18564
+constituency,045,Moyale,010,66402
+constituency,046,North Horr,010,36855
+constituency,047,Saku,010,30209
+constituency,048,Laisamis,010,33446
+constituency,049,Isiolo North,011,67323
+constituency,050,Isiolo South,011,22181
+constituency,051,Igembe South,012,77126
+constituency,052,Igembe Central,012,93434
+constituency,053,Igembe North,012,77050
+constituency,054,Tigania West,012,70283
+constituency,055,Tigania East,012,83527
+constituency,056,North Imenti,012,96241
+constituency,057,Buuri,012,82341
+constituency,058,Central Imenti,012,76495
+constituency,059,South Imenti,012,115642
+constituency,060,Maara,013,73248
+constituency,061,Chuka/Igambang'ombe,013,84674
+constituency,062,Tharaka,013,74010
+constituency,063,Manyatta,014,106588
+constituency,064,Runyenjes,014,95326
+constituency,065,Mbeere South,014,77264
+constituency,066,Mbeere North,014,55124
+constituency,067,Mwingi North,015,68829
+constituency,068,Mwingi West,015,57138
+constituency,069,Mwingi Central,015,74231
+constituency,070,Kitui West,015,59047
+constituency,071,Kitui Rural,015,55000
+constituency,072,Kitui Central,015,77764
+constituency,073,Kitui East,015,65377
+constituency,074,Kitui South,015,75372
+constituency,075,Masinga,016,68879
+constituency,076,Yatta,016,82397
+constituency,077,Kangundo,016,60796
+constituency,078,Matungulu,016,75841
+constituency,079,Kathiani,016,60224
+constituency,080,Mavoko,016,132163
+constituency,081,Machakos Town,016,117367
+constituency,082,Mwala,016,89898
+constituency,083,Mbooni,017,96029
+constituency,084,Kilome,017,59178
+constituency,085,Kaiti,017,65188
+constituency,086,Makueni,017,102712
+constituency,087,Kibwezi West,017,91554
+constituency,088,Kibwezi East,017,64740
+constituency,089,Kinangop,018,115547
+constituency,090,Kipipiri,018,54628
+constituency,091,Ol Kalou,018,72997
+constituency,092,Ol Jorok,018,60147
+constituency,093,Ndaragwa,018,57846
+constituency,094,Tetu,019,54986
+constituency,095,Kieni,019,114573
+constituency,096,Mathira,019,104492
+constituency,097,Othaya,019,61879
+constituency,098,Mukurweini,019,58534
+constituency,099,Nyeri Town,019,87168
+constituency,100,Mwea,020,131714
+constituency,101,Gichugu,020,92495
+constituency,102,Ndia,020,69743
+constituency,103,Kirinyaga Central,020,82049
+constituency,104,Kangema,021,52002
+constituency,105,Mathioya,021,58102
+constituency,106,Kiharu,021,119389
+constituency,107,Kigumo,021,82609
+constituency,108,Maragwa,021,102383
+constituency,109,Kandara,021,105148
+constituency,110,Gatanga,021,101296
+constituency,111,Gatundu South,022,79860
+constituency,112,Gatundu North,022,71810
+constituency,113,Juja,022,134638
+constituency,114,Thika Town,022,156018
+constituency,115,Ruiru,022,172088
+constituency,116,Githunguri,022,104592
+constituency,117,Kiambu,022,86986
+constituency,118,Kiambaa,022,104268
+constituency,119,Kabete,022,91775
+constituency,120,Kikuyu,022,98758
+constituency,121,Limuru,022,93019
+constituency,122,Lari,022,81196
+constituency,123,Turkana North,023,42937
+constituency,124,Turkana West,023,42673
+constituency,125,Turkana Central,023,55971
+constituency,126,Loima,023,36515
+constituency,127,Turkana South,023,40432
+constituency,128,Turkana East,023,20000
+constituency,129,Kapenguria,024,66540
+constituency,130,Sigor,024,43934
+constituency,131,Kacheliba,024,51146
+constituency,132,Pokot South,024,58406
+constituency,133,Samburu West,025,43390
+constituency,134,Samburu North,025,29830
+constituency,135,Samburu East,025,26794
+constituency,136,Kwanza,026,75839
+constituency,137,Endebess,026,50688
+constituency,138,Saboti,026,87384
+constituency,139,Kiminini,026,93240
+constituency,140,Cherangany,026,91830
+constituency,141,Soy,027,92702
+constituency,142,Turbo,027,120202
+constituency,143,Moiben,027,77877
+constituency,144,Ainabkoi,027,62606
+constituency,145,Kapseret,027,74809
+constituency,146,Kesses,027,77942
+constituency,147,Marakwet East,028,43672
+constituency,148,Marakwet West,028,58568
+constituency,149,Keiyo North,028,49247
+constituency,150,Keiyo South,028,62397
+constituency,151,Tinderet,029,51446
+constituency,152,Aldai,029,78005
+constituency,153,Nandi Hills,029,57910
+constituency,154,Chesumei,029,74201
+constituency,155,Emgwen,029,66940
+constituency,156,Mosop,029,77786
+constituency,157,Tiaty,030,39059
+constituency,158,Baringo North,030,50287
+constituency,159,Baringo Central,030,45920
+constituency,160,Baringo South,030,42791
+constituency,161,Mogotio,030,38922
+constituency,162,Eldama Ravine,030,64074
+constituency,163,Laikipia West,031,118865
+constituency,164,Laikipia East,031,96395
+constituency,165,Laikipia North,031,47752
+constituency,166,Molo,032,77027
+constituency,167,Njoro,032,113274
+constituency,168,Naivasha,032,157128
+constituency,169,Gilgil,032,95654
+constituency,170,Kuresoi South,032,66168
+constituency,171,Kuresoi North,032,70663
+constituency,172,Subukia,032,55599
+constituency,173,Rongai,032,84625
+constituency,174,Bahati,032,97040
+constituency,175,Nakuru Town West,032,112127
+constituency,176,Nakuru Town East,032,125551
+constituency,177,Kilgoris,033,76883
+constituency,178,Emurua Dikirr,033,44040
+constituency,179,Narok North,033,88665
+constituency,180,Narok East,033,46535
+constituency,181,Narok South,033,76065
+constituency,182,Narok West,033,66596
+constituency,183,Kajiado North,034,134880
+constituency,184,Kajiado Central,034,65823
+constituency,185,Kajiado East,034,116336
+constituency,186,Kajiado West,034,75173
+constituency,187,Kajiado South,034,71061
+constituency,188,Kipkelion East,035,63679
+constituency,189,Kipkelion West,035,52960
+constituency,190,Ainamoi,035,85024
+constituency,191,Bureti,035,95320
+constituency,192,Belgut,035,75175
+constituency,193,Sigowet/Soin,035,55909
+constituency,194,Sotik,036,86681
+constituency,195,Chepalungu,036,80140
+constituency,196,Bomet East,036,63640
+constituency,197,Bomet Central,036,71409
+constituency,198,Konoin,036,75115
+constituency,199,Lugari,037,86908
+constituency,200,Likuyani,037,72449
+constituency,201,Malava,037,94417
+constituency,202,Lurambi,037,89627
+constituency,203,Navakholo,037,64743
+constituency,204,Mumias West,037,53317
+constituency,205,Mumias East,037,50568
+constituency,206,Matungu,037,73930
+constituency,207,Butere,037,70224
+constituency,208,Khwisero,037,55091
+constituency,209,Shinyalu,037,76978
+constituency,210,Ikolomani,037,56299
+constituency,211,Vihiga,038,52289
+constituency,212,Sabatia,038,70875
+constituency,213,Hamisi,038,80384
+constituency,214,Luanda,038,56310
+constituency,215,Emuhaya,038,50185
+constituency,216,Mt. Elgon,039,76159
+constituency,217,Sirisia,039,48717
+constituency,218,Kabuchai,039,67221
+constituency,219,Bumula,039,82047
+constituency,220,Kanduyi,039,118333
+constituency,221,Webuye East,039,48950
+constituency,222,Webuye West,039,58632
+constituency,223,Kimilili,039,61587
+constituency,224,Tongaren,039,84952
+constituency,225,Teso North,040,59795
+constituency,226,Teso South,040,71268
+constituency,227,Nambale,040,50545
+constituency,228,Matayos,040,67708
+constituency,229,Butula,040,67377
+constituency,230,Funyula,040,54031
+constituency,231,Budalangi,040,46032
+constituency,232,Ugenya,041,69027
+constituency,233,Ugunja,041,60114
+constituency,234,Alego Usonga,041,122002
+constituency,235,Gem,041,93568
+constituency,236,Bondo,041,104035
+constituency,237,Rarieda,041,84849
+constituency,238,Kisumu East,042,93177
+constituency,239,Kisumu West,042,82927
+constituency,240,Kisumu Central,042,130149
+constituency,241,Seme,042,62045
+constituency,242,Nyando,042,80757
+constituency,243,Muhoroni,042,79765
+constituency,244,Nyakach,042,77934
+constituency,245,Kasipul,043,67513
+constituency,246,Kabondo Kasipul,043,59910
+constituency,247,Karachuonyo,043,94181
+constituency,248,Rangwe,043,58886
+constituency,249,Homa Bay Town,043,58335
+constituency,250,Ndhiwa,043,96734
+constituency,251,Suba North,043,60674
+constituency,252,Suba South,043,54838
+constituency,253,Rongo,044,59181
+constituency,254,Awendo,044,55972
+constituency,255,Suna East,044,54465
+constituency,256,Suna West,044,56686
+constituency,257,Uriri,044,65063
+constituency,258,Nyatike,044,73432
+constituency,259,Kuria West,044,62244
+constituency,260,Kuria East,044,41976
+constituency,261,Bonchari,045,64630
+constituency,262,South Mugirango,045,79004
+constituency,263,Bomachoge Borabu,045,56991
+constituency,264,Bobasi,045,106060
+constituency,265,Bomachoge Chache,045,49301
+constituency,266,Nyaribari Masaba,045,68593
+constituency,267,Nyaribari Chache,045,88553
+constituency,268,Kitutu Chache North,045,56970
+constituency,269,Kitutu Chache South,045,66908
+constituency,270,Kitutu Masaba,046,106269
+constituency,271,West Mugirango,046,88199
+constituency,272,North Mugirango,046,64750
+constituency,273,Borabu,046,64065
+constituency,274,Westlands,047,160739
+constituency,275,Dagoretti North,047,157659
+constituency,276,Dagoretti South,047,114930
+constituency,277,Langata,047,145649
+constituency,278,Kibra,047,128282
+constituency,279,Roysambu,047,153772
+constituency,280,Kasarani,047,155250
+constituency,281,Ruaraka,047,124482
+constituency,282,Embakasi South,047,167953
+constituency,283,Embakasi North,047,113344
+constituency,284,Embakasi Central,047,145892
+constituency,285,Embakasi East,047,154599
+constituency,286,Embakasi West,047,141878
+constituency,287,Makadara,047,129627
+constituency,288,Kamukunji,047,128516
+constituency,289,Starehe,047,169575
+constituency,290,Mathare,047,123163
+ward,0001,Port Reitz,001,17817
+ward,0002,Kipevu,001,16132
+ward,0003,Airport,001,18557
+ward,0004,Changamwe,001,18182
+ward,0005,Chaani,001,22873
+ward,0006,Jomvu Kuu,002,24243
+ward,0007,Miritini,002,18048
+ward,0008,Mikindani,002,32794
+ward,0009,Mjambere,003,22692
+ward,0010,Junda,003,25602
+ward,0011,Bamburi,003,20470
+ward,0012,Mwakirunge,003,6423
+ward,0013,Mtopanga,003,19474
+ward,0014,Magogoni,003,15105
+ward,0015,Shanzu,003,25510
+ward,0016,Frere Town,004,24849
+ward,0017,Ziwa la Ng'ombe,004,23296
+ward,0018,Mkomani,004,24154
+ward,0019,Kongowea,004,28846
+ward,0020,Kadzandani,004,23108
+ward,0021,Mtongwe,005,13937
+ward,0022,Shika Adabu,005,15437
+ward,0023,Bofu,005,18188
+ward,0024,Likoni,005,13273
+ward,0025,Timbwani,005,33929
+ward,0026,Mji wa Kale/Makadara,006,22341
+ward,0027,Tudor,006,22926
+ward,0028,Tononoka,006,23379
+ward,0029,Shimanzi/Ganjoni,006,18556
+ward,0030,Majengo,006,31772
+ward,0031,Gombato Bongwe,007,20551
+ward,0032,Ukunda,007,24331
+ward,0033,Kinondo,007,13463
+ward,0034,Ramisi,007,23916
+ward,0035,Pongwe/Kikoneni,008,18833
+ward,0036,Dzombo,008,14688
+ward,0037,Mwereni,008,15589
+ward,0038,Vanga,008,15744
+ward,0039,Tsimba Golini,009,20453
+ward,0040,Waa,009,20681
+ward,0041,Tiwi,009,11016
+ward,0042,Kubo South,009,12087
+ward,0043,Mkongani,009,18778
+ward,0044,Ndavaya,010,12743
+ward,0045,Puma,010,9844
+ward,0046,Kinango,010,15597
+ward,0047,Mackinnon Road,010,14214
+ward,0048,Chengoni/Samburu,010,15037
+ward,0049,Mwavumbo,010,16243
+ward,0050,Kasemeni,010,14445
+ward,0051,Tezo,011,14830
+ward,0052,Sokoni,011,23955
+ward,0053,Kibarani,011,15655
+ward,0054,Dabaso,011,13717
+ward,0055,Matsangoni,011,15168
+ward,0056,Watamu,011,15341
+ward,0057,Mnarani,011,18076
+ward,0058,Junju,012,15747
+ward,0059,Mwarakaya,012,12714
+ward,0060,Shimo la Tewa,012,32052
+ward,0061,Chasimba,012,14090
+ward,0062,Mtepeni,012,23093
+ward,0063,Mariakani,013,21332
+ward,0064,Kayafungo,013,14897
+ward,0065,Kaloleni,013,25995
+ward,0066,Mwanamwinga,013,10785
+ward,0067,Mwawesa,014,8793
+ward,0068,Ruruma,014,12058
+ward,0069,Kambe/Ribe,014,11119
+ward,0070,Rabai/Kisurutini,014,27195
+ward,0071,Ganze,015,16586
+ward,0072,Bamba,015,18599
+ward,0073,Jaribuni,015,12782
+ward,0074,Sokoke,015,19290
+ward,0075,Jilore,016,10464
+ward,0076,Kakuyuni,016,8750
+ward,0077,Ganda,016,18566
+ward,0078,Malindi Town,016,30570
+ward,0079,Shella,016,26255
+ward,0080,Marafa,017,9026
+ward,0081,Magarini,017,17099
+ward,0082,Gongoni,017,17685
+ward,0083,Adu,017,16263
+ward,0084,Garashi,017,10466
+ward,0085,Sabaki,017,9589
+ward,0086,Kipini East,018,7898
+ward,0087,Garsen South,018,9990
+ward,0088,Kipini West,018,9180
+ward,0089,Garsen Central,018,8256
+ward,0090,Garsen West,018,10999
+ward,0091,Garsen North,018,9130
+ward,0092,Kinakomba,019,8318
+ward,0093,Mikinduni,019,7570
+ward,0094,Chewani,019,14333
+ward,0095,Wayu,019,9744
+ward,0096,Chewele,020,8109
+ward,0097,Hirimani,020,10750
+ward,0098,Bangale,020,10129
+ward,0099,Sala,020,8806
+ward,0100,Madogo,020,7884
+ward,0101,Faza,021,16515
+ward,0102,Kiunga,021,4583
+ward,0103,Basuba,021,949
+ward,0104,Shella,022,3632
+ward,0105,Mkomani,022,12571
+ward,0106,Hindi,022,8533
+ward,0107,Mkunumbi,022,8866
+ward,0108,Hongwe,022,5071
+ward,0109,Witu,022,9697
+ward,0110,Bahari,022,11036
+ward,0111,Chala,023,9682
+ward,0112,Mahoo,023,6817
+ward,0113,Bomani,023,10441
+ward,0114,Mboghoni,023,8103
+ward,0115,Mata,023,5988
+ward,0116,Wundanyi/Mbale,024,12988
+ward,0117,Werugha,024,6085
+ward,0118,Wumingu/Kishushe,024,8007
+ward,0119,Mwanda/Mgange,024,7928
+ward,0120,Rong'e,025,7080
+ward,0121,Mwatate,025,10082
+ward,0122,Bura,025,9937
+ward,0123,Chawia,025,9208
+ward,0124,Wusi/Kishamba,025,8104
+ward,0125,Mbololo,026,15880
+ward,0126,Sagalla,026,7067
+ward,0127,Kaloleni,026,17547
+ward,0128,Marungu,026,6681
+ward,0129,Kasigau,026,7829
+ward,0130,Ngolia,026,6373
+ward,0131,Waberi,027,11657
+ward,0132,Galbet,027,16698
+ward,0133,Township,027,13419
+ward,0134,Iftin,027,11479
+ward,0135,Balambala,028,4414
+ward,0136,Danyere,028,3924
+ward,0137,Jara Jara,028,2729
+ward,0138,Saka,028,5413
+ward,0139,Sankuri,028,9605
+ward,0140,Modogashe,029,6388
+ward,0141,Benane,029,4463
+ward,0142,Goreale,029,2438
+ward,0143,Maalimin,029,5091
+ward,0144,Sabena,029,3394
+ward,0145,Baraki,029,5175
+ward,0146,Dertu,030,3744
+ward,0147,Dadaab,030,5657
+ward,0148,Labasigale,030,4331
+ward,0149,Damajale,030,9760
+ward,0150,Liboi,030,5362
+ward,0151,Abakaile,030,9331
+ward,0152,Bura,031,5272
+ward,0153,Dekaharia,031,4740
+ward,0154,Jarajila,031,3123
+ward,0155,Fafi,031,7050
+ward,0156,Nanighi,031,7150
+ward,0157,Hulugho,032,6266
+ward,0158,Sangailu,032,4919
+ward,0159,Ijara,032,7383
+ward,0160,Masalani,032,11098
+ward,0161,Gurar,033,3885
+ward,0162,Bute,033,3786
+ward,0163,Korondile,033,5317
+ward,0164,Malkagufu,033,4031
+ward,0165,Batalu,033,6364
+ward,0166,Danaba,033,7376
+ward,0167,Godoma,033,3168
+ward,0168,Wagberi,034,7353
+ward,0169,Township,034,10065
+ward,0170,Barwago,034,10302
+ward,0171,Khorof/Harar,034,8074
+ward,0172,Elben,035,3562
+ward,0173,Sarman,035,7416
+ward,0174,Tarbaj,035,9869
+ward,0175,Wargadud,035,4420
+ward,0176,Arbajahan,036,8593
+ward,0177,Hadado/Athibohol,036,7818
+ward,0178,Adamasajide,036,6541
+ward,0179,Ganyure/Wagalla,036,8382
+ward,0180,Eldas,037,4630
+ward,0181,Della,037,6188
+ward,0182,Lakoley South/Basir,037,3443
+ward,0183,Elnur/Tula Tula,037,9098
+ward,0184,Benane,038,11797
+ward,0185,Burder,038,4863
+ward,0186,Dadaja Bulla,038,5389
+ward,0187,Habasswein,038,11026
+ward,0188,Lagboghol South,038,7541
+ward,0189,Ibrahim Ure,038,6179
+ward,0190,Diif,038,11282
+ward,0191,Takaba South,039,6742
+ward,0192,Takaba,039,5683
+ward,0193,Lagsure,039,6746
+ward,0194,Dandu,039,9544
+ward,0195,Gither,039,8922
+ward,0196,Banissa,040,9898
+ward,0197,Derkhale,040,7068
+ward,0198,Guba,040,1539
+ward,0199,Malkamari,040,6440
+ward,0200,Kiliwehiri,040,7758
+ward,0201,Ashabito,041,7806
+ward,0202,Guticha,041,10038
+ward,0203,Morothile,041,2777
+ward,0204,Rhamu,041,15408
+ward,0205,Rhamu-Dimtu,041,9187
+ward,0206,Wargadud,042,7341
+ward,0207,Kutulo,042,7123
+ward,0208,Elwak South,042,6095
+ward,0209,Elwak North,042,6279
+ward,0210,Shimbir Fatuma,042,7853
+ward,0211,Arabia,043,4187
+ward,0212,Township,043,14790
+ward,0213,Neboi,043,11840
+ward,0214,Khalalio,043,11106
+ward,0215,Libehia,043,6296
+ward,0216,Sala,044,2412
+ward,0217,Fino,044,2786
+ward,0218,Lafey,044,4932
+ward,0219,Waranqara,044,3956
+ward,0220,Alango Gof,044,4478
+ward,0221,Butiye,045,9614
+ward,0222,Sololo,045,8376
+ward,0223,Heillu/Manyatta,045,10431
+ward,0224,Golbo,045,15692
+ward,0225,Moyale Township,045,10237
+ward,0226,Uran,045,7932
+ward,0227,Obbu,045,4120
+ward,0228,Dukana,046,8075
+ward,0229,Maikona,046,9865
+ward,0230,Turbi,046,6677
+ward,0231,North Horr,046,8547
+ward,0232,Illeret,046,3691
+ward,0233,Sagante/Jaldesa,047,9027
+ward,0234,Karare,047,4723
+ward,0235,Marsabit Central,047,16459
+ward,0236,Loiyangalani,048,7669
+ward,0237,Kargi/South Horr,048,5327
+ward,0238,Korr/Ngurunit,048,9392
+ward,0239,Logo Logo,048,4133
+ward,0240,Laisamis,048,6925
+ward,0241,Wabera,049,15034
+ward,0242,Bulla Pesa,049,15125
+ward,0243,Chari,049,4486
+ward,0244,Cherab,049,8065
+ward,0245,Ngare Mara,049,5434
+ward,0246,Burat,049,13195
+ward,0247,Oldo/Nyiro,049,5984
+ward,0248,Garbatulla,050,7238
+ward,0249,Kinna,050,8885
+ward,0250,Sericho,050,6058
+ward,0251,Maua,051,17213
+ward,0252,Kiegoi/Antubochiu,051,16514
+ward,0253,Athiru Gaiti,051,14443
+ward,0254,Akachiu,051,14371
+ward,0255,Kanuni,051,14585
+ward,0256,Akirang'ondu,052,15637
+ward,0257,Athiru Ruujine,052,19920
+ward,0258,Igembe East,052,19964
+ward,0259,Njia,052,21810
+ward,0260,Kangeta,052,16103
+ward,0261,Antuambui,053,17113
+ward,0262,Ntunene,053,11829
+ward,0263,Antubetwe Kiongo,053,15108
+ward,0264,Naathu,053,13879
+ward,0265,Amwathi,053,19121
+ward,0266,Athwana,054,9123
+ward,0267,Akithii,054,16709
+ward,0268,Kianjai,054,21037
+ward,0269,Nkomo,054,13030
+ward,0270,Mbeu,054,10384
+ward,0271,Thangatha,055,21025
+ward,0272,Mikinduri,055,18246
+ward,0273,Kiguchwa,055,11544
+ward,0274,Muthara,055,19902
+ward,0275,Karama,055,12810
+ward,0276,Municipality,056,23655
+ward,0277,Ntima East,056,14904
+ward,0278,Ntima West,056,19161
+ward,0279,Nyaki West,056,21192
+ward,0280,Nyaki East,056,17329
+ward,0281,Timau,057,22215
+ward,0282,Kisima,057,18075
+ward,0283,Kiirua/Naari,057,15690
+ward,0284,Ruiri/Rwarera,057,11521
+ward,0285,Mwanganthia,058,15057
+ward,0286,Abothuguchi Central,058,24397
+ward,0287,Abothuguchi West,058,24723
+ward,0288,Kiagu,058,12318
+ward,0289,Kibirichia,057,14840
+ward,0290,Mitunguu,059,14078
+ward,0291,Igoji East,059,18203
+ward,0292,Igoji West,059,12496
+ward,0293,Abogeta East,059,21169
+ward,0294,Abogeta West,059,19074
+ward,0295,Nkuene,059,30622
+ward,0296,Mitheru,060,10862
+ward,0297,Muthambi,060,12753
+ward,0298,Mwimbi,060,15145
+ward,0299,Ganga,060,12691
+ward,0300,Chogoria,060,21797
+ward,0301,Mariani,061,10573
+ward,0302,Karingani,061,19043
+ward,0303,Magumoni,061,22846
+ward,0304,Mugwe,061,15913
+ward,0305,Igambang'ombe,061,16299
+ward,0306,Gatunga,062,13891
+ward,0307,Mukothima,062,13297
+ward,0308,Nkondi,062,9543
+ward,0309,Chiakariga,062,18715
+ward,0310,Marimanti,062,18564
+ward,0311,Ruguru/Ngandori,063,18449
+ward,0312,Kithimu,063,11824
+ward,0313,Nginda,063,18342
+ward,0314,Mbeti North,063,17844
+ward,0315,Kirimari,063,29617
+ward,0316,Gaturi South,063,10512
+ward,0317,Gaturi North,064,14872
+ward,0318,Kagaari South,064,13564
+ward,0319,Central Ward,064,17035
+ward,0320,Kagaari North,064,17286
+ward,0321,Kyeni North,064,15314
+ward,0322,Kyeni South,064,17255
+ward,0323,Mwea,065,17232
+ward,0324,Makima,065,11753
+ward,0325,Mbeti South,065,19083
+ward,0326,Mavuria,065,20627
+ward,0327,Kiambere,065,8569
+ward,0328,Nthawa,066,18882
+ward,0329,Muminji,066,9849
+ward,0330,Evurore,066,26393
+ward,0331,Ngomeni,067,9131
+ward,0332,Kyuso,067,19921
+ward,0333,Mumoni,067,15877
+ward,0334,Tseikuru,067,16471
+ward,0335,Tharaka,067,7429
+ward,0336,Kyome/Thaana,068,14979
+ward,0337,Nguutani,068,15121
+ward,0338,Migwani,068,14678
+ward,0339,Kiomo/Kyethani,068,12360
+ward,0340,Central,069,14525
+ward,0341,Kivou,069,12301
+ward,0342,Nguni,069,13165
+ward,0343,Nuu,069,12729
+ward,0344,Mui,069,11039
+ward,0345,Waita,069,10472
+ward,0346,Mutonguni,070,17979
+ward,0347,Kauwi,070,15767
+ward,0348,Matinyani,070,14279
+ward,0349,Kwa Mutonga/Kithumula,070,11022
+ward,0350,Kisasi,071,13840
+ward,0351,Mbitini,071,12048
+ward,0352,Kwavonza/Yatta,071,18020
+ward,0353,Kanyangi,071,11092
+ward,0354,Miambani,072,11759
+ward,0355,Township,072,19538
+ward,0356,Kyangwithya West,072,15931
+ward,0357,Mulango,072,15135
+ward,0358,Kyangwithya East,072,15401
+ward,0359,Zombe/Mwitika,073,13152
+ward,0360,Nzambani,073,11723
+ward,0361,Chuluni,073,12622
+ward,0362,Voo/Kyamatu,073,10003
+ward,0363,Endau/Malalani,073,7897
+ward,0364,Mutito/Kaliku,073,9980
+ward,0365,Ikanga/Kyatune,074,15384
+ward,0366,Mutomo,074,12637
+ward,0367,Mutha,074,11039
+ward,0368,Ikutha,074,12066
+ward,0369,Kanziko,074,8403
+ward,0370,Athi,074,15843
+ward,0371,Kivaa,075,18277
+ward,0372,Masinga Central,075,18410
+ward,0373,Ekalakala,075,11265
+ward,0374,Muthesya,075,8874
+ward,0375,Ndithini,075,12053
+ward,0376,Ndalani,076,16093
+ward,0377,Matuu,076,16826
+ward,0378,Kithimani,076,19497
+ward,0379,Ikombe,076,18283
+ward,0380,Katangi,076,11698
+ward,0381,Kangundo North,077,14938
+ward,0382,Kangundo Central,077,16502
+ward,0383,Kangundo East,077,13340
+ward,0384,Kangundo West,077,16016
+ward,0385,Tala,078,18614
+ward,0386,Matungulu North,078,12504
+ward,0387,Matungulu East,078,12826
+ward,0388,Matungulu West,078,22817
+ward,0389,Kyeleni,078,9080
+ward,0390,Mitaboni,079,16756
+ward,0391,Kathiani Central,079,15070
+ward,0392,Upper Kaewa/Iveti,079,14314
+ward,0393,Lower Kaewa/Kaani,079,14084
+ward,0394,Athi River,080,44603
+ward,0395,Kinanie,080,14831
+ward,0396,Muthwani,080,24402
+ward,0397,Syokimau/Mulolongo,080,48327
+ward,0398,Kalama,081,17173
+ward,0399,Mua,081,15242
+ward,0400,Mutituni,081,14486
+ward,0401,Machakos Central,081,28309
+ward,0402,Mumbuni North,081,13778
+ward,0403,Muvuti/Kiima-Kimwe,081,17404
+ward,0404,Kola,081,10975
+ward,0405,Mbiuni,082,16671
+ward,0406,Makutano/ Mwala,082,17815
+ward,0407,Masii,082,18523
+ward,0408,Muthetheni,082,12571
+ward,0409,Wamunyu,082,14342
+ward,0410,Kibauni,082,9976
+ward,0411,Tulimani,083,18803
+ward,0412,Mbooni,083,16441
+ward,0413,Kithungo/Kitundu,083,13472
+ward,0414,Kiteta/Kisau,083,20020
+ward,0415,Waia-Kako,083,13127
+ward,0416,Kalawa,083,14166
+ward,0417,Kasikeu,084,23435
+ward,0418,Mukaa,084,14484
+ward,0419,Kiima Kiu/Kalanzoni,084,21259
+ward,0420,Ukia,085,22344
+ward,0421,Kee,085,12212
+ward,0422,Kilungu,085,16858
+ward,0423,Ilima,085,13774
+ward,0424,Wote,086,19472
+ward,0425,Muvau/Kikuumini,086,13583
+ward,0426,Mavindini,086,11154
+ward,0427,Kitise/Kithuki,086,11691
+ward,0428,Kathonzweni,086,14661
+ward,0429,Nzaui/Kilili/Kalamba,086,18381
+ward,0430,Mbitini,086,13770
+ward,0431,Makindu,087,22953
+ward,0432,Nguumo,087,14185
+ward,0433,Kikumbulyu North,087,9889
+ward,0434,Kikumbulyu South,087,14056
+ward,0435,Nguu/Masumba,087,13747
+ward,0436,Emali/Mulala,087,16724
+ward,0437,Masongaleni,088,14271
+ward,0438,Mtito Andei,088,17622
+ward,0439,Thange,088,17020
+ward,0440,Ivingoni/Nzambani,088,15827
+ward,0441,Engineer,089,16199
+ward,0442,Gathara,089,18144
+ward,0443,North Kinangop,089,11265
+ward,0444,Murungaru,089,15669
+ward,0445,Njabini\Kiburu,089,12793
+ward,0446,Nyakio,089,15177
+ward,0447,Githabai,089,11473
+ward,0448,Magumu,089,14827
+ward,0449,Wanjohi,090,17474
+ward,0450,Kipipiri,090,14364
+ward,0451,Geta,090,11098
+ward,0452,Githioro,090,11692
+ward,0453,Karau,091,13594
+ward,0454,Kanjuiri Range,091,15596
+ward,0455,Mirangine,091,14695
+ward,0456,Kaimbaga,091,13540
+ward,0457,Rurii,091,15572
+ward,0458,Gathanji,092,12792
+ward,0459,Gatimu,092,14875
+ward,0460,Weru,092,18548
+ward,0461,Charagita,092,13932
+ward,0462,Leshau/Pondo,093,13842
+ward,0463,Kiriita,093,12977
+ward,0464,Central,093,18113
+ward,0465,Shamata,093,12914
+ward,0466,Dedan Kimanthi,094,14401
+ward,0467,Wamagana,094,22275
+ward,0468,Aguthi-Gaaki,094,18310
+ward,0469,Mweiga,095,12064
+ward,0470,Naromoru Kiamathaga,095,17731
+ward,0471,Mwiyogo/Endarasha,095,12691
+ward,0472,Mugunda,095,16080
+ward,0473,Gatarakwa,095,12086
+ward,0474,Thegu River,095,16778
+ward,0475,Kabaru,095,13280
+ward,0476,Gakawa,095,13863
+ward,0477,Ruguru,096,14670
+ward,0478,Magutu,096,13383
+ward,0479,Iriaini,096,18020
+ward,0480,Konyu,096,13428
+ward,0481,Kirimukuyu,096,18171
+ward,0482,Karatina Town,096,26820
+ward,0483,Mahiga,097,15138
+ward,0484,Iria-Ini,097,19309
+ward,0485,Chinga,097,15143
+ward,0486,Karima,097,12289
+ward,0487,Gikondi,098,12644
+ward,0488,Rugi,098,13959
+ward,0489,Mukurwe-Ini West,098,12801
+ward,0490,Mukurwe-Ini Central,098,19130
+ward,0491,Kiganjo/Mathari,099,15985
+ward,0492,Rware,099,29246
+ward,0493,Gatitu/Muruguru,099,11363
+ward,0494,Ruring'u,099,13780
+ward,0495,Kamakwa/Mukaro,099,16794
+ward,0496,Mutithi,100,19226
+ward,0497,Kangai,100,12568
+ward,0498,Thiba,100,15157
+ward,0499,Wamumu,100,12249
+ward,0500,Nyangati,100,17095
+ward,0501,Murinduko,100,18935
+ward,0502,Gathigiriri,100,11993
+ward,0503,Tebere,100,24491
+ward,0504,Kabare,101,27559
+ward,0505,Baragwi,101,16311
+ward,0506,Njukiini,101,16338
+ward,0507,Ngariama,101,13976
+ward,0508,Karumandi,101,18311
+ward,0509,Mukure,102,22087
+ward,0510,Kiine,102,27843
+ward,0511,Kariti,102,19813
+ward,0512,Mutira,103,18169
+ward,0513,Kanyekini,103,21863
+ward,0514,Kerugoya,103,24745
+ward,0515,Inoi,103,17272
+ward,0516,Kanyenya-Ini,104,15567
+ward,0517,Muguru,104,23583
+ward,0518,Rwathia,104,12852
+ward,0519,Gitugi,105,20421
+ward,0520,Kiru,105,22212
+ward,0521,Kamacharia,105,15469
+ward,0522,Wangu,106,17355
+ward,0523,Mugoiri,106,19001
+ward,0524,Mbiri,106,20473
+ward,0525,Township,106,24462
+ward,0526,Murarandia,106,17998
+ward,0527,Gaturi,106,20100
+ward,0528,Kahumbu,107,11652
+ward,0529,Muthithi,107,14559
+ward,0530,Kigumo,107,15527
+ward,0531,Kangari,107,22170
+ward,0532,Kinyona,107,18701
+ward,0533,Kimorori/Wempa,108,26433
+ward,0534,Makuyu,108,16588
+ward,0535,Kambiti,108,13186
+ward,0536,Kamahuha,108,16236
+ward,0537,Ichagaki,108,13524
+ward,0538,Nginda,108,16416
+ward,0539,Ng'araria,109,13776
+ward,0540,Muruka,109,16240
+ward,0541,Kagundu-Ini,109,19129
+ward,0542,Gaichanjiru,109,16280
+ward,0543,Ithiru,109,18335
+ward,0544,Ruchu,109,21388
+ward,0545,Ithanga,110,11310
+ward,0546,Kakuzi/Mitubiri,110,15291
+ward,0547,Mugumo-Ini,110,14252
+ward,0548,Kihumbu-Ini,110,17142
+ward,0549,Gatanga,110,16842
+ward,0550,Kariara,110,26459
+ward,0551,Kiamwangi,111,13808
+ward,0552,Kiganjo,111,19067
+ward,0553,Ndarugu,111,14486
+ward,0554,Ngenda,111,32499
+ward,0555,Gituamba,112,19246
+ward,0556,Githobokoni,112,15208
+ward,0557,Chania,112,18324
+ward,0558,Mang'u,112,19032
+ward,0559,Murera,113,18075
+ward,0560,Theta,113,31397
+ward,0561,Juja,113,36666
+ward,0562,Witeithie,113,25933
+ward,0563,Kalimoni,113,22567
+ward,0564,Township,114,44623
+ward,0565,Kamenu,114,55315
+ward,0566,Hospital,114,33423
+ward,0567,Gatuanyaga,114,12555
+ward,0568,Ngoliba,114,10102
+ward,0569,Gitothua,115,16154
+ward,0570,Biashara,115,38706
+ward,0571,Gatongora,115,15760
+ward,0572,Kahawa Sukari,115,11697
+ward,0573,Kahawa Wendani,115,17183
+ward,0574,Kiuu,115,25920
+ward,0575,Mwiki,115,32582
+ward,0576,Mwihoko,115,14086
+ward,0577,Githunguri,116,27596
+ward,0578,Githiga,116,20616
+ward,0579,Ikinu,116,17450
+ward,0580,Ngewa,116,18876
+ward,0581,Komothai,116,20054
+ward,0582,Ting'ang'a,117,14457
+ward,0583,Ndumberi,117,22095
+ward,0584,Riabai,117,15896
+ward,0585,Township,117,34538
+ward,0586,Cianda,118,12842
+ward,0587,Karuri,118,23677
+ward,0588,Ndenderu,118,28523
+ward,0589,Muchatha,118,19412
+ward,0590,Kihara,118,19814
+ward,0591,Gitaru,119,18481
+ward,0592,Muguga,119,19681
+ward,0593,Nyadhuna,119,21701
+ward,0594,Kabete,119,20571
+ward,0595,Uthiru,119,11341
+ward,0596,Karai,120,15710
+ward,0597,Nachu,120,14044
+ward,0598,Sigona,120,19571
+ward,0599,Kikuyu,120,30130
+ward,0600,Kinoo,120,19303
+ward,0601,Bibirioni,121,14044
+ward,0602,Limuru Central,121,26587
+ward,0603,Ndeiya,121,17035
+ward,0604,Limuru East,121,17375
+ward,0605,Ngecha Tigoni,121,17978
+ward,0606,Kinale,122,16503
+ward,0607,Kijabe,122,19124
+ward,0608,Nyanduma,122,14572
+ward,0609,Kamburu,122,12018
+ward,0610,Lari/Kirenga,122,18979
+ward,0611,Kaeris,123,6586
+ward,0612,Lake Zone,123,10896
+ward,0613,Lapur,123,7188
+ward,0614,Kaaleng/Kaikor,123,8148
+ward,0615,Kibish,123,3684
+ward,0616,Nakalale,123,6435
+ward,0617,Kakuma,124,12153
+ward,0618,Lopur,124,5697
+ward,0619,Letea,124,5348
+ward,0620,Songot,124,4733
+ward,0621,Kalobeyei,124,5099
+ward,0622,Lokichoggio,124,5490
+ward,0623,Nanaam,124,4153
+ward,0624,Kerio Delta,125,10672
+ward,0625,Kang'atotha,125,7625
+ward,0626,Kalokol,125,9179
+ward,0627,Lodwar Township,125,17273
+ward,0628,Kanamkemer,125,11222
+ward,0629,Kotaruk/Lobei,126,8174
+ward,0630,Turkwel,126,19528
+ward,0631,Loima,126,3978
+ward,0632,Lokiriama/Lorengippi,126,4835
+ward,0633,Kaputir,127,4123
+ward,0634,Katilu,127,13254
+ward,0635,Lobokat,127,4259
+ward,0636,Kalapata,127,4329
+ward,0637,Lokichar,127,14467
+ward,0638,Kapedo/Napeitom,128,3721
+ward,0639,Katilia,128,6357
+ward,0640,Lokori/Kochodin,128,9922
+ward,0641,Riwo,129,13552
+ward,0642,Kapenguria,129,12074
+ward,0643,Mnagei,129,18201
+ward,0644,Siyoi,129,8279
+ward,0645,Endugh,129,8360
+ward,0646,Sook,129,6074
+ward,0647,Sekerr,130,9432
+ward,0648,Masool,130,8187
+ward,0649,Lomut,130,12395
+ward,0650,Weiwei,130,13920
+ward,0651,Suam,131,8262
+ward,0652,Kodich,131,8354
+ward,0653,Kasei,131,7384
+ward,0654,Kapchok,131,7416
+ward,0655,Kiwawa,131,8658
+ward,0656,Alale,131,11072
+ward,0657,Chepareria,132,18494
+ward,0658,Batei,132,13075
+ward,0659,Lelan,132,15095
+ward,0660,Tapach,132,11742
+ward,0661,Lodokejek,133,7458
+ward,0662,Suguta Marmar,133,7199
+ward,0663,Maralal,133,17580
+ward,0664,Loosuk,133,5280
+ward,0665,Poro,133,5873
+ward,0666,El-Barta,134,5678
+ward,0667,Nachola,134,3194
+ward,0668,Ndoto,134,6088
+ward,0669,Nyiro,134,5779
+ward,0670,Angata Nanyokie,134,4204
+ward,0671,Baawa,134,4887
+ward,0672,Waso,135,6707
+ward,0673,Wamba West,135,6816
+ward,0674,Wamba East,135,8017
+ward,0675,Wamba North,135,5254
+ward,0676,Kapomboi,136,21873
+ward,0677,Kwanza,136,21487
+ward,0678,Keiyo,136,14969
+ward,0679,Bidii,136,17510
+ward,0680,Chepchoina,137,19068
+ward,0681,Endebess,137,15467
+ward,0682,Matumbei,137,16153
+ward,0683,Kinyoro,138,17994
+ward,0684,Matisi,138,26038
+ward,0685,Tuwani,138,20232
+ward,0686,Saboti,138,14202
+ward,0687,Machewa,138,8918
+ward,0688,Kiminini,139,17302
+ward,0689,Waitaluk,139,18759
+ward,0690,Sirende,139,12311
+ward,0691,Hospital,139,14565
+ward,0692,Sikhendu,139,11573
+ward,0693,Nabiswa,139,18730
+ward,0694,Sinyerere,140,11603
+ward,0695,Makutano,140,9318
+ward,0696,Kaplamai,140,13319
+ward,0697,Motosiet,140,15528
+ward,0698,Cherangany/Suwerwa,140,16734
+ward,0699,Chepsiro/Kiptoror,140,11725
+ward,0700,Sitatunga,140,13603
+ward,0701,Moi's Bridge,141,12754
+ward,0702,Kapkures,141,9020
+ward,0703,Ziwa,141,17523
+ward,0704,Segero/Barsombe,141,13972
+ward,0705,Kipsomba,141,9928
+ward,0706,Soy,141,11500
+ward,0707,Kuinet/Kapsuswa,141,18005
+ward,0708,Ngenyilel,142,13131
+ward,0709,Tapsagoi,142,16483
+ward,0710,Kamagut,142,16462
+ward,0711,Kiplombe,142,26347
+ward,0712,Kapsaos,142,16119
+ward,0713,Huruma,142,31660
+ward,0714,Tembelio,143,15237
+ward,0715,Sergoit,143,10267
+ward,0716,Karuna/Meibeki,143,12979
+ward,0717,Moiben,143,14350
+ward,0718,Kimumu,143,25044
+ward,0719,Kapsoya,144,23578
+ward,0720,Kaptagat,144,19923
+ward,0721,Ainabkoi/Olare,144,19105
+ward,0722,Simat/Kapseret,145,15275
+ward,0723,Kipkenyo,145,15509
+ward,0724,Ngeria,145,11103
+ward,0725,Megun,145,8159
+ward,0726,Langas,145,24763
+ward,0727,Racecourse,146,20872
+ward,0728,Cheptiret/Kipchamo,146,16723
+ward,0729,Tulwet/Chuiyat,146,20134
+ward,0730,Tarakwa,146,20213
+ward,0731,Kapyego,147,8415
+ward,0732,Sambirir,147,13394
+ward,0733,Endo,147,14238
+ward,0734,Embobut / Embulot,147,7625
+ward,0735,Lelan,148,10081
+ward,0736,Sengwer,148,9603
+ward,0737,Cherang'any/Chebororwa,148,9679
+ward,0738,Moiben/Kuserwo,148,10775
+ward,0739,Kapsowar,148,13187
+ward,0740,Arror,148,5243
+ward,0741,Emsoo,149,6461
+ward,0742,Kamariny,149,17416
+ward,0743,Kapchemutwa,149,15672
+ward,0744,Tambach,149,9698
+ward,0745,Kaptarakwa,150,10426
+ward,0746,Chepkorio,150,14294
+ward,0747,Soy North,150,9194
+ward,0748,Soy South,150,10367
+ward,0749,Kabiemit,150,10136
+ward,0750,Metkei,150,7980
+ward,0751,Songhor/Soba,151,19275
+ward,0752,Tindiret,151,14259
+ward,0753,Chemelil/Chemase,151,8377
+ward,0754,Kapsimotwo,151,9535
+ward,0755,Kabwareng,152,11616
+ward,0756,Terik,152,8867
+ward,0757,Kemeloi-Maraba,152,16371
+ward,0758,Kobujoi,152,14495
+ward,0759,Kaptumo-Kaboi,152,14355
+ward,0760,Koyo-Ndurio,152,12301
+ward,0761,Nandi Hills,153,18328
+ward,0762,Chepkunyuk,153,19848
+ward,0763,Ol'lessos,153,11254
+ward,0764,Kapchorua,153,8480
+ward,0765,Chemundu/Kapng'etuny,154,14254
+ward,0766,Kosirai,154,15667
+ward,0767,Lelmokwo/Ngechek,154,14831
+ward,0768,Kaptel/Kamoiywo,154,18935
+ward,0769,Kiptuya,154,10514
+ward,0770,Chepkumia,155,9736
+ward,0771,Kapkangani,155,9571
+ward,0772,Kapsabet,155,19374
+ward,0773,Kilibwoni,155,28259
+ward,0774,Chepterwai,156,9837
+ward,0775,Kipkaren,156,11748
+ward,0776,Kurgung/Surungai,156,10626
+ward,0777,Kabiyet,156,12249
+ward,0778,Ndalat,156,11127
+ward,0779,Kabisaga,156,11750
+ward,0780,Sangalo/Kebulonik,156,10449
+ward,0781,Tirioko,157,5764
+ward,0782,Kolowa,157,6769
+ward,0783,Ribkwo,157,5583
+ward,0784,Silale,157,3744
+ward,0785,Loiyamorock,157,4137
+ward,0786,Tangulbei/Korossi,157,6818
+ward,0787,Churo/Amaya,157,6244
+ward,0788,Barwessa,158,12693
+ward,0789,Kabartonjo,158,11270
+ward,0790,Saimo/Kipsaraman,158,11657
+ward,0791,Saimo/Soi,158,8284
+ward,0792,Bartabwa,158,6383
+ward,0793,Kabarnet,159,15204
+ward,0794,Sacho,159,6205
+ward,0795,Tenges,159,6020
+ward,0796,Ewalel/Chapchap,159,9551
+ward,0797,Kapropita,159,8940
+ward,0798,Marigat,160,15859
+ward,0799,Ilchamus,160,8722
+ward,0800,Mochongoi,160,12938
+ward,0801,Mukutani,160,5272
+ward,0802,Mogotio,161,17642
+ward,0803,Emining,161,10844
+ward,0804,Kisanana,161,10436
+ward,0805,Lembus,162,12471
+ward,0806,Lembus Kwen,162,10757
+ward,0807,Ravine,162,11047
+ward,0808,Mumberes/Maji Mazuri,162,11165
+ward,0809,Lembus/Perkerra,162,10871
+ward,0810,Koibatek,162,7763
+ward,0811,Ol-Moran,163,10012
+ward,0812,Rumuruti Township,163,13241
+ward,0813,Githiga,163,16143
+ward,0814,Marmanet,163,26627
+ward,0815,Igwamiti,163,43194
+ward,0816,Salama,163,9648
+ward,0817,Ngobit,164,17999
+ward,0818,Tigithi,164,18269
+ward,0819,Thingithu,164,18893
+ward,0820,Nanyuki,164,29014
+ward,0821,Umande,164,12220
+ward,0822,Sosian,165,18167
+ward,0823,Segera,165,11570
+ward,0824,Mugogodo West,165,6436
+ward,0825,Mugogodo East,165,11579
+ward,0826,Mariashoni,166,9669
+ward,0827,Elburgon,166,24416
+ward,0828,Turi,166,15172
+ward,0829,Molo,166,27770
+ward,0830,Mau Narok,167,22346
+ward,0831,Mauche,167,17605
+ward,0832,Kihingo,167,10237
+ward,0833,Nessuit,167,9692
+ward,0834,Lare,167,15498
+ward,0835,Njoro,167,37896
+ward,0836,Biashara,168,11915
+ward,0837,Hells Gate,168,27303
+ward,0838,Lake View,168,21194
+ward,0839,Mai Mahiu,168,21934
+ward,0840,Maiella,168,15666
+ward,0841,Olkaria,168,14768
+ward,0842,Naivasha East,168,15448
+ward,0843,Viwandani,168,28900
+ward,0844,Gilgil,169,29198
+ward,0845,Elementaita,169,15370
+ward,0846,Mbaruk/Eburu,169,21710
+ward,0847,Malewa West,169,15009
+ward,0848,Murindati,169,14367
+ward,0849,Amalo,170,13110
+ward,0850,Keringet,170,20736
+ward,0851,Kiptagich,170,15226
+ward,0852,Tinet,170,17096
+ward,0853,Kiptororo,171,17603
+ward,0854,Nyota,171,23206
+ward,0855,Sirikwa,171,12828
+ward,0856,Kamara,171,17026
+ward,0857,Subukia,172,19402
+ward,0858,Waseges,172,15666
+ward,0859,Kabazi,172,20531
+ward,0860,Menengai West,173,19389
+ward,0861,Soin,173,14523
+ward,0862,Visoi,173,20555
+ward,0863,Mosop,173,19670
+ward,0864,Solai,173,10488
+ward,0865,Dundori,174,15238
+ward,0866,Kabatini,174,13154
+ward,0867,Kiamaina,174,28983
+ward,0868,Lanet/Umoja,174,19251
+ward,0869,Bahati,174,20414
+ward,0870,Barut,175,6699
+ward,0871,London,175,22421
+ward,0872,Kaptembwo,175,37748
+ward,0873,Kapkures,175,10590
+ward,0874,Rhoda,175,14108
+ward,0875,Shaabab,175,20561
+ward,0876,Biashara,176,33057
+ward,0877,Kivumbini,176,14199
+ward,0878,Flamingo,176,21919
+ward,0879,Menengai,176,23804
+ward,0880,Nakuru East,176,32572
+ward,0881,Kilgoris Central,177,18433
+ward,0882,Keyian,177,10241
+ward,0883,Angata Barikoi,177,10634
+ward,0884,Shankoe,177,12740
+ward,0885,Kimintet,177,10401
+ward,0886,Lolgorian,177,14434
+ward,0887,Ilkerin,178,13509
+ward,0888,Ololmasani,178,12560
+ward,0889,Mogondo,178,8019
+ward,0890,Kapsasian,178,9952
+ward,0891,Olpusimoru,179,9260
+ward,0892,Olokurto,179,11038
+ward,0893,Narok Town,179,29452
+ward,0894,Nkareta,179,9611
+ward,0895,Olorropil,179,13829
+ward,0896,Melili,179,15475
+ward,0897,Mosiro,180,14164
+ward,0898,Ildamat,180,10070
+ward,0899,Keekonyokie,180,11121
+ward,0900,Suswa,180,11180
+ward,0901,Majimoto/Naroosura,181,19825
+ward,0902,Ololulung'a,181,15922
+ward,0903,Melelo,181,11373
+ward,0904,Loita,181,11350
+ward,0905,Sogoo,181,10072
+ward,0906,Sagamian,181,7523
+ward,0907,Ilmotiok,182,19176
+ward,0908,Mara,182,16597
+ward,0909,Siana,182,17882
+ward,0910,Naikarra,182,12941
+ward,0911,Olkeri,183,31549
+ward,0912,Ongata Rongai,183,27576
+ward,0913,Nkaimurunya,183,33207
+ward,0914,Oloolua,183,19810
+ward,0915,Ngong,183,22738
+ward,0916,Purko,184,4848
+ward,0917,Ildamat,184,9535
+ward,0918,Dalalekutuk,184,17734
+ward,0919,Matapato North,184,16776
+ward,0920,Matapato South,184,16930
+ward,0921,Kaputiei North,185,21660
+ward,0922,Kitengela,185,38746
+ward,0923,Oloosirkon/Sholinke,185,33748
+ward,0924,Kenyawa-Poka,185,12782
+ward,0925,Imaroro,185,9400
+ward,0926,Keekonyokie,186,33307
+ward,0927,Iloodokilani,186,9476
+ward,0928,Magadi,186,11204
+ward,0929,Ewuaso Oonkidong'i,186,16972
+ward,0930,Mosiro,186,4214
+ward,0931,Entonet/Lenkisim,187,12775
+ward,0932,Mbirikani/Eselenkei,187,10725
+ward,0933,Kuku,187,18515
+ward,0934,Rombo,187,17467
+ward,0935,Kimana,187,11579
+ward,0936,Londiani,188,14597
+ward,0937,Kedowa/Kimugul,188,21798
+ward,0938,Chepseon,188,18219
+ward,0939,Tendeno/Sorget,188,9065
+ward,0940,Kunyak,189,8876
+ward,0941,Kamasian,189,11827
+ward,0942,Kipkelion,189,15140
+ward,0943,Chilchila,189,17117
+ward,0944,Kapsoit,190,16117
+ward,0945,Ainamoi,190,10473
+ward,0946,Kapkugerwet,190,17635
+ward,0947,Kipchebor,190,16520
+ward,0948,Kipchimchim,190,7969
+ward,0949,Kapsaos,190,16310
+ward,0950,Kisiara,191,12486
+ward,0951,Tebesonik,191,11471
+ward,0952,Cheboin,191,13297
+ward,0953,Chemosot,191,16344
+ward,0954,Litein,191,15858
+ward,0955,Cheplanget,191,13560
+ward,0956,Kapkatet,191,12304
+ward,0957,Waldai,192,20119
+ward,0958,Kabianga,192,21052
+ward,0959,Cheptororiet/Seretut,192,11964
+ward,0960,Chaik,192,10584
+ward,0961,Kapsuser,192,11456
+ward,0962,Sigowet,193,18986
+ward,0963,Kaplelartet,193,16262
+ward,0964,Soliat,193,9682
+ward,0965,Soin,193,10979
+ward,0966,Ndanai/Abosi,194,17049
+ward,0967,Chemagel,194,18870
+ward,0968,Kipsonoi,194,17736
+ward,0969,Kapletundo,194,20992
+ward,0970,Rongena/Manaret,194,12034
+ward,0971,Kong'asis,195,14005
+ward,0972,Nyangores,195,19286
+ward,0973,Sigor,195,15849
+ward,0974,Chebunyo,195,15982
+ward,0975,Siongiroi,195,15018
+ward,0976,Merigi,196,14673
+ward,0977,Kembu,196,12901
+ward,0978,Longisa,196,14576
+ward,0979,Kipreres,196,12101
+ward,0980,Chemaner,196,9389
+ward,0981,Silibwet Township,197,17882
+ward,0982,Ndaraweta,197,12233
+ward,0983,Singorwet,197,12483
+ward,0984,Chesoen,197,17516
+ward,0985,Mutarakwa,197,11295
+ward,0986,Chepchabas,198,9316
+ward,0987,Kimulot,198,12321
+ward,0988,Mogogosiek,198,18069
+ward,0989,Boito,198,17019
+ward,0990,Embomos,198,18390
+ward,0991,Mautuma,199,13465
+ward,0992,Lugari,199,15331
+ward,0993,Lumakanda,199,17655
+ward,0994,Chekalini,199,11992
+ward,0995,Chevaywa,199,14821
+ward,0996,Lwandeti,199,13644
+ward,0997,Likuyani,200,16545
+ward,0998,Sango,200,12022
+ward,0999,Kongoni,200,14564
+ward,1000,Nzoia,200,16973
+ward,1001,Sinoko,200,12345
+ward,1002,West Kabras,201,11699
+ward,1003,Chemuche,201,14139
+ward,1004,East Kabras,201,9995
+ward,1005,Butali/Chegulo,201,15146
+ward,1006,Manda-Shivanga,201,14677
+ward,1007,Shirugu-Mugai,201,12238
+ward,1008,South Kabras,201,16523
+ward,1009,Butsotso East,202,11165
+ward,1010,Butsotso South,202,9094
+ward,1011,Butsotso Central,202,13902
+ward,1012,Sheywe,202,30312
+ward,1013,Mahiakalo,202,9750
+ward,1014,Shirere,202,15404
+ward,1015,Ingostse-Mathia,203,10171
+ward,1016,Shinoyi-Shikomari-Esumeyia,203,11689
+ward,1017,Bunyala West,203,15946
+ward,1018,Bunyala East,203,11126
+ward,1019,Bunyala Central,203,15811
+ward,1020,Mumias Central,204,16551
+ward,1021,Mumias North,204,9113
+ward,1022,Etenje,204,13017
+ward,1023,Musanda,204,14636
+ward,1024,Lusheya/Lubinu,205,16731
+ward,1025,Malaha/Isongo/Makunga,205,14885
+ward,1026,East Wanga,205,18952
+ward,1027,Koyonzo,206,19476
+ward,1028,Kholera,206,14513
+ward,1029,Khalaba,206,9414
+ward,1030,Mayoni,206,15352
+ward,1031,Namamali,206,15175
+ward,1032,Marama West,207,16581
+ward,1033,Marama Central,207,20328
+ward,1034,Marenyo-Shianda,207,10996
+ward,1035,Marama North,207,10961
+ward,1036,Marama South,207,11358
+ward,1037,Kisa North,208,10810
+ward,1038,Kisa East,208,10385
+ward,1039,Kisa West,208,10815
+ward,1040,Kisa Central,208,23081
+ward,1041,Isukha North,209,11965
+ward,1042,Murhanda,209,12994
+ward,1043,Isukha Central,209,16111
+ward,1044,Isukha South,209,16003
+ward,1045,Isukha East,209,9724
+ward,1046,Isukha West,209,10181
+ward,1047,Idakho South,210,10404
+ward,1048,Idakho East,210,15195
+ward,1049,Idakho North,210,13605
+ward,1050,Idakho Central,210,17095
+ward,1051,Lugaga-Wamuluma,211,17381
+ward,1052,South Maragoli,211,11192
+ward,1053,Central Maragoli,211,13114
+ward,1054,Mungoma,211,10602
+ward,1055,Lyaduywa/Izava,212,14899
+ward,1056,West Sabatia,212,11930
+ward,1057,Chavakali,212,10564
+ward,1058,North Maragoli,212,10314
+ward,1059,Wodanga,212,11351
+ward,1060,Busali,212,11817
+ward,1061,Shiru,213,12686
+ward,1062,Gisambai,213,10216
+ward,1063,Shamakhokho,213,14503
+ward,1064,Banja,213,11950
+ward,1065,Muhudu,213,9183
+ward,1066,Tambua,213,10913
+ward,1067,Jepkoyai,213,10933
+ward,1068,Luanda Township,214,10486
+ward,1069,Wemilabi,214,11618
+ward,1070,Mwibona,214,10132
+ward,1071,Luanda South,214,11484
+ward,1072,Emabungo,214,12590
+ward,1073,North East Bunyore,215,16648
+ward,1074,Central Bunyore,215,16731
+ward,1075,West Bunyore,215,16806
+ward,1076,Cheptais,216,13342
+ward,1077,Chesikaki,216,11375
+ward,1078,Chepyuk,216,11075
+ward,1079,Kapkateny,216,12141
+ward,1080,Kaptama,216,13714
+ward,1081,Elgon,216,14512
+ward,1082,Namwela,217,13686
+ward,1083,Malakisi/South Kulisiru,217,17728
+ward,1084,Lwandanyi,217,17303
+ward,1085,Kabuchai/Chwele,218,18288
+ward,1086,West Nalondo,218,16198
+ward,1087,Bwake/Luuya,218,15366
+ward,1088,Mukuyuni,218,17369
+ward,1089,South Bukusu,219,11587
+ward,1090,Bumula,219,13425
+ward,1091,Khasoko,219,9270
+ward,1092,Kabula,219,9817
+ward,1093,Kimaeti,219,15546
+ward,1094,West Bukusu,219,9769
+ward,1095,Siboti,219,12633
+ward,1096,Bukembe West,220,10831
+ward,1097,Bukembe East,220,13035
+ward,1098,Township,220,17919
+ward,1099,Khalaba,220,14167
+ward,1100,Musikoma,220,15826
+ward,1101,East Sang'alo,220,15555
+ward,1102,Marakaru/Tuuti,220,16191
+ward,1103,West Sang'alo,220,14809
+ward,1104,Mihuu,221,17438
+ward,1105,Ndivisi,221,17755
+ward,1106,Maraka,221,13757
+ward,1107,Misikhu,222,14118
+ward,1108,Sitikho,222,12540
+ward,1109,Matulo,222,16304
+ward,1110,Bokoli,222,15670
+ward,1111,Kibingei,223,15664
+ward,1112,Kimilili,223,19062
+ward,1113,Maeni,223,11452
+ward,1114,Kamukuywa,223,15409
+ward,1115,Mbakalo,224,13311
+ward,1116,Naitiri/Kabuyefwe,224,16232
+ward,1117,Milima,224,15700
+ward,1118,Ndalu/ Tabani,224,11250
+ward,1119,Tongaren,224,15124
+ward,1120,Soysambu/ Mitua,224,13335
+ward,1121,Malaba Central,225,13248
+ward,1122,Malaba North,225,8401
+ward,1123,Ang'urai South,225,9821
+ward,1124,Ang'urai North,225,10148
+ward,1125,Ang'urai East,225,7764
+ward,1126,Malaba South,225,10413
+ward,1127,Ang'orom,226,13730
+ward,1128,Chakol South,226,15351
+ward,1129,Chakol North,226,9450
+ward,1130,Amukura West,226,8862
+ward,1131,Amukura East,226,11549
+ward,1132,Amukura Central,226,12326
+ward,1133,Nambale Township,227,17638
+ward,1134,Bukhayo North/Waltsi,227,10945
+ward,1135,Bukhayo East,227,11614
+ward,1136,Bukhayo Central,227,10348
+ward,1137,Bukhayo West,228,17548
+ward,1138,Mayenje,228,8184
+ward,1139,Matayos South,228,15980
+ward,1140,Busibwabo,228,6500
+ward,1141,Burumba,228,19496
+ward,1142,Marachi West,229,11575
+ward,1143,Kingandole,229,9906
+ward,1144,Marachi Central,229,11685
+ward,1145,Marachi East,229,11105
+ward,1146,Marachi North,229,12937
+ward,1147,Elugulu,229,10169
+ward,1148,Namboboto Nambuku,230,15900
+ward,1149,Nangina,230,12527
+ward,1150,Ageng'a Nanguba,230,14284
+ward,1151,Bwiri,230,11320
+ward,1152,Bunyala Central,231,7725
+ward,1153,Bunyala North,231,13637
+ward,1154,Bunyala West,231,14863
+ward,1155,Bunyala South,231,9807
+ward,1156,West Ugenya,232,18973
+ward,1157,Ukwala,232,14870
+ward,1158,North Ugenya,232,16987
+ward,1159,East Ugenya,232,18197
+ward,1160,Sidindi,233,14980
+ward,1161,Sigomere,233,18052
+ward,1162,Ugunja,233,27082
+ward,1163,Usonga,234,9273
+ward,1164,West Alego,234,19154
+ward,1165,Central Alego,234,18893
+ward,1166,Siaya Township,234,26832
+ward,1167,North Alego,234,19005
+ward,1168,South East Alego,234,28845
+ward,1169,North Gem,235,19321
+ward,1170,West Gem,235,14228
+ward,1171,Central Gem,235,13633
+ward,1172,Yala Township,235,13874
+ward,1173,East Gem,235,13952
+ward,1174,South Gem,235,18560
+ward,1175,West Yimbo,236,15638
+ward,1176,Central Sakwa,236,13782
+ward,1177,South Sakwa,236,14827
+ward,1178,Yimbo East,236,17008
+ward,1179,West Sakwa,236,21323
+ward,1180,North Sakwa,236,21457
+ward,1181,East Asembo,237,21741
+ward,1182,West Asembo,237,21599
+ward,1183,North Uyoma,237,13158
+ward,1184,South Uyoma,237,11140
+ward,1185,West Uyoma,237,17211
+ward,1186,Kajulu,238,26717
+ward,1187,Kolwa East,238,15294
+ward,1188,Manyatta 'B',238,15095
+ward,1189,Nyalenda 'A',238,13765
+ward,1190,Kolwa Central,238,22306
+ward,1191,South West Kisumu,239,15592
+ward,1192,Central Kisumu,239,21829
+ward,1193,Kisumu North,239,17599
+ward,1194,West Kisumu,239,13932
+ward,1195,North West Kisumu,239,13975
+ward,1196,Railways,240,25365
+ward,1197,Migosi,240,18193
+ward,1198,Shaurimoyo Kaloleni,240,17675
+ward,1199,Market Milimani,240,29278
+ward,1200,Kondele,240,23019
+ward,1201,Nyalenda B,240,16619
+ward,1202,West Seme,241,17896
+ward,1203,Central Seme,241,14995
+ward,1204,East Seme,241,13920
+ward,1205,North Seme,241,15234
+ward,1206,East Kano/Wawidhi,242,10146
+ward,1207,Awasi/Onjiko,242,18448
+ward,1208,Ahero,242,18131
+ward,1209,Kabonyo/Kanyagwal,242,13012
+ward,1210,Kobura,242,21020
+ward,1211,Miwani,243,10846
+ward,1212,Ombeyi,243,13969
+ward,1213,Masogo/Nyang'oma,243,18629
+ward,1214,Chemelil,243,16933
+ward,1215,Muhoroni/Koru,243,19388
+ward,1216,South West Nyakach,244,10003
+ward,1217,North Nyakach,244,21438
+ward,1218,Central Nyakach,244,14199
+ward,1219,West Nyakach,244,14900
+ward,1220,South East Nyakach,244,17394
+ward,1221,West Kasipul,245,14303
+ward,1222,South Kasipul,245,14318
+ward,1223,Central Kasipul,245,15476
+ward,1224,East Kamagak,245,9074
+ward,1225,West Kamagak,245,14342
+ward,1226,Kabondo East,246,17062
+ward,1227,Kabondo West,246,16927
+ward,1228,Kokwanyo/Kakelo,246,15402
+ward,1229,Kojwach,246,10519
+ward,1230,West Karachuonyo,247,11870
+ward,1231,North Karachuonyo,247,13731
+ward,1232,Central,247,12560
+ward,1233,Kanyaluo,247,11255
+ward,1234,Kibiri,247,12053
+ward,1235,Wangchieng,247,19362
+ward,1236,Kendu Bay Town,247,13350
+ward,1237,West Gem,248,12456
+ward,1238,East Gem,248,13448
+ward,1239,Kagan,248,16000
+ward,1240,Kochia,248,16982
+ward,1241,Homa Bay Central,249,21119
+ward,1242,Homa Bay Arujo,249,13283
+ward,1243,Homa Bay West,249,8283
+ward,1244,Homa Bay East,249,15650
+ward,1245,Kwabwai,250,16085
+ward,1246,Kanyadoto,250,9315
+ward,1247,Kanyikela,250,5350
+ward,1248,Kabuoch North,250,19358
+ward,1249,Kabuoch South/Pala,250,13741
+ward,1250,Kanyamwa Kologi,250,13399
+ward,1251,Kanyamwa Kosewe,250,19486
+ward,1252,Mfangano Island,251,10569
+ward,1253,Rusinga Island,251,14320
+ward,1254,Kasgunga,251,12876
+ward,1255,Gembe,251,9941
+ward,1256,Lambwe,251,12968
+ward,1257,Gwassi South,252,18433
+ward,1258,Gwassi North,252,15405
+ward,1259,Kaksingri West,252,13960
+ward,1260,Ruma-Kaksingri,252,7040
+ward,1261,North Kamagambo,253,10426
+ward,1262,Central Kamagambo,253,19077
+ward,1263,East Kamagambo,253,16141
+ward,1264,South Kamagambo,253,13537
+ward,1265,North Sakwa,254,11768
+ward,1266,South Sakwa,254,17750
+ward,1267,West Sakwa,254,11831
+ward,1268,Central Sakwa,254,14623
+ward,1269,God Jope,255,10344
+ward,1270,Suna Central,255,18244
+ward,1271,Kakrao,255,16948
+ward,1272,Kwa,255,8929
+ward,1273,Wiga,256,13692
+ward,1274,Wasweta Ii,256,12007
+ward,1275,Ragana-Oruba,256,20216
+ward,1276,Wasimbete,256,10771
+ward,1277,West Kanyamkago,257,14886
+ward,1278,North Kanyamkago,257,16336
+ward,1279,Central Kanyamkago,257,10295
+ward,1280,South Kanyamkago,257,16057
+ward,1281,East Kanyamkago,257,7489
+ward,1282,Kachien'g,258,10551
+ward,1283,Kanyasa,258,7748
+ward,1284,North Kadem,258,15113
+ward,1285,Macalder/Kanyarwanda,258,13187
+ward,1286,Kaler,258,5727
+ward,1287,Got Kachola,258,10923
+ward,1288,Muhuru,258,10183
+ward,1289,Bukira East,259,8957
+ward,1290,Bukira Centrl/Ikerege,259,7865
+ward,1291,Isibania,259,9169
+ward,1292,Makerero,259,6056
+ward,1293,Masaba,259,9214
+ward,1294,Tagare,259,9780
+ward,1295,Nyamosense/Komosoko,259,11203
+ward,1296,Gokeharaka/Getambwega,260,7962
+ward,1297,Ntimaru West,260,8628
+ward,1298,Ntimaru East,260,5591
+ward,1299,Nyabasi East,260,8930
+ward,1300,Nyabasi West,260,10865
+ward,1301,Bomariba,261,11167
+ward,1302,Bogiakumu,261,17744
+ward,1303,Bomorenda,261,17363
+ward,1304,Riana,261,18356
+ward,1305,Tabaka,262,16395
+ward,1306,Boikang'a,262,10127
+ward,1307,Bogetenga,262,14408
+ward,1308,Borabu / Chitago,262,17760
+ward,1309,Moticho,262,12699
+ward,1310,Getenga,262,7615
+ward,1311,Bombaba Borabu,263,12474
+ward,1312,Boochi Borabu,263,8650
+ward,1313,Bokimonge,263,18795
+ward,1314,Magenche,263,17072
+ward,1315,Masige West,264,12614
+ward,1316,Masige East,264,11667
+ward,1317,Basi Central,264,13122
+ward,1318,Nyacheki,264,16988
+ward,1319,Basi Bogetaorio,264,16319
+ward,1320,Bobasi Chache,264,12997
+ward,1321,Sameta/Mokwerero,264,11884
+ward,1322,Bobasi Boitangare,264,10469
+ward,1323,Majoge Basi,265,13016
+ward,1324,Boochi/Tendere,265,17987
+ward,1325,Bosoti/Sengera,265,18298
+ward,1326,Ichuni,266,15662
+ward,1327,Nyamasibi,266,11782
+ward,1328,Masimba,266,14188
+ward,1329,Gesusu,266,14569
+ward,1330,Kiamokama,266,12392
+ward,1331,Bobaracho,267,19235
+ward,1332,Kisii Central,267,24550
+ward,1333,Keumbu,267,10022
+ward,1334,Kiogoro,267,10510
+ward,1335,Birongo,267,11320
+ward,1336,Ibeno,267,12916
+ward,1337,Monyerero,268,15350
+ward,1338,Sensi,268,15165
+ward,1339,Marani,268,15466
+ward,1340,Kegogi,268,10989
+ward,1341,Bogusero,269,12271
+ward,1342,Bogeka,269,7774
+ward,1343,Nyakoe,269,12178
+ward,1344,Kitutu Central,269,24345
+ward,1345,Nyatieko,269,10340
+ward,1346,Rigoma,270,19808
+ward,1347,Gachuba,270,16245
+ward,1348,Kemera,270,18264
+ward,1349,Magombo,270,13683
+ward,1350,Manga,270,19212
+ward,1351,Gesima,270,19057
+ward,1352,Nyamaiya,271,16431
+ward,1353,Bogichora,271,21267
+ward,1354,Bosamaro,271,20028
+ward,1355,Bonyamatuta,271,15455
+ward,1356,Township,271,15018
+ward,1357,Itibo,272,13950
+ward,1358,Bomwagamo,272,10152
+ward,1359,Bokeira,272,13595
+ward,1360,Magwagwa,272,12780
+ward,1361,Ekerenyo,272,14273
+ward,1362,Mekenene,273,10730
+ward,1363,Kiabonyoru,273,22625
+ward,1364,Nyansiongo,273,16050
+ward,1365,Esise,273,14660
+ward,1366,Kitisuru,274,29237
+ward,1367,Parklands/Highridge,274,37144
+ward,1368,Karura,274,29548
+ward,1369,Kangemi,274,32551
+ward,1370,Mountain View,274,32259
+ward,1371,Kilimani,275,38927
+ward,1372,Kawangware,275,28468
+ward,1373,Gatina,275,34831
+ward,1374,Kileleshwa,275,26343
+ward,1375,Kabiro,275,29090
+ward,1376,Mutu-Ini,276,13484
+ward,1377,Ngando,276,24892
+ward,1378,Riruta,276,37766
+ward,1379,Uthiru/Ruthimitu,276,19657
+ward,1380,Waithaka,276,19131
+ward,1381,Karen,277,34450
+ward,1382,Nairobi West,277,18386
+ward,1383,Mugumu-Ini,277,37864
+ward,1384,South C,277,33149
+ward,1385,Nyayo Highrise,277,21800
+ward,1386,Laini Saba,278,19378
+ward,1387,Lindi,278,19082
+ward,1388,Makina,278,28408
+ward,1389,Woodley/Kenyatta Golf Course,278,28972
+ward,1390,Sarangombe,278,32442
+ward,1391,Githurai,279,35899
+ward,1392,Kahawa West,279,38586
+ward,1393,Zimmerman,279,30701
+ward,1394,Roysambu,279,31158
+ward,1395,Kahawa,279,17428
+ward,1396,Clay City,280,34387
+ward,1397,Mwiki,280,27837
+ward,1398,Kasarani,280,27525
+ward,1399,Njiru,280,28140
+ward,1400,Ruai,280,37361
+ward,1401,Baba Dogo,281,29419
+ward,1402,Utalii,281,27599
+ward,1403,Mathare North,281,29334
+ward,1404,Lucky Summer,281,20690
+ward,1405,Korogocho,281,17440
+ward,1406,Imara Daima,282,38096
+ward,1407,Kwa Njenga,282,28554
+ward,1408,Kwa Reuben,282,33591
+ward,1409,Pipeline,282,37900
+ward,1410,Kware,282,29812
+ward,1411,Kariobangi North,283,24500
+ward,1412,Dandora Area I,283,20543
+ward,1413,Dandora Area Ii,283,19761
+ward,1414,Dandora Area Iii,283,21247
+ward,1415,Dandora Area Iv,283,27293
+ward,1416,Kayole North,284,25563
+ward,1417,Kayole Central,284,26855
+ward,1418,Kayole South,284,41154
+ward,1419,Komarock,284,33127
+ward,1420,Matopeni/Spring Valley,284,19193
+ward,1421,Upper Savannah,285,28928
+ward,1422,Lower Savannah,285,30104
+ward,1423,Embakasi,285,46291
+ward,1424,Utawala,285,25707
+ward,1425,Mihango,285,23569
+ward,1426,Umoja I,286,40554
+ward,1427,Umoja Ii,286,39562
+ward,1428,Mowlem,286,23423
+ward,1429,Kariobangi South,286,38339
+ward,1430,Maringo/Hamza,287,39821
+ward,1431,Viwandani,287,24650
+ward,1432,Harambee,287,36498
+ward,1433,Makongeni,287,28658
+ward,1434,Pumwani,288,39130
+ward,1435,Eastleigh North,288,27523
+ward,1436,Eastleigh South,288,28019
+ward,1437,Airbase,288,16352
+ward,1438,California,288,17492
+ward,1439,Nairobi Central,289,52186
+ward,1440,Ngara,289,27816
+ward,1441,Pangani,289,18494
+ward,1442,Ziwani/Kariokor,289,16790
+ward,1443,Landimawe,289,20436
+ward,1444,Nairobi South,289,33853
+ward,1445,Hospital,290,12512
+ward,1446,Mabatini,290,20976
+ward,1447,Huruma,290,23018
+ward,1448,Ngei,290,24699
+ward,1449,Mlango Kubwa,290,22765
+ward,1450,Kiamaiko,290,19193

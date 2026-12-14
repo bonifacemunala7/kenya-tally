@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Election Results</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" id="logo" aria-hidden="true">KE</div>
+    <div>
+      <h1 id="title">Election Results</h1>
+      <p id="subtitle"></p>
+    </div>
+  </div>
+  <div class="tools">
+    <label class="sr" for="election">Election</label>
+    <select id="election"></select>
+    <div class="search" id="searchbox">
+      <label class="sr" for="q">Search places</label>
+      <input id="q" type="search" placeholder="Search county, constituency, ward" autocomplete="off">
+      <ul id="hits" hidden></ul>
+    </div>
+    <button id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+  </div>
+</header>
+
+<main>
+  <div id="banners"></div>
+  <nav class="tabs" id="tabs" aria-label="Seats"></nav>
+  <nav class="crumbs" id="crumbs" aria-label="Location"></nav>
+  <div id="content" aria-live="polite"></div>
+</main>
+
+<footer id="footer"></footer>
+<script src="app.js"></script>
+</body>
+</html>

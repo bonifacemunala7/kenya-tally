@@ -1,0 +1,48 @@
+county,name_a,party_a,votes_a,name_b,party_b,name_c,party_c,votes_c,note
+Mombasa,Mohamed Faki,,,"Mwinyihaji, Mohamed Faki",ODM,Faki Mwinyihaji,ODM,110040,
+Kwale,Issa Boya,,,"Boy, Issa Juma",ODM,Issa Boy,ODM,52772,
+Kilifi,Stewart Madzayo,,,"Madzayo, Stewart Mwachiru",ODM,Stewart Madzayo,ODM,,
+Tana River,Danson Mungatana,,,"Mungatana, Danson Buya",UDA,Danson Mungatana,UDA,34129,
+Lamu,Joseph Githuku,,,"Kamau, Joseph Githuku",JUBILEE,Joseph Githuku,Jubilee,,
+Taita Taveta,Johnes Mwaruma,,,"Mwaruma, Johnes Mwashushe",ODM,Jones Mwaruma,ODM,39142,
+Garissa,Abdul Haji,,,"Haji, Abdul Mohammed",JUBILEE,Abdulkadir Haji,Jubilee (first entry); UDA (second entry),72383,"C lists conflicting parties (Jubilee first entry, UDA second entry); B Jubilee"
+Wajir,Abass Mohamed,,,"Abass, Sheikh Mohamed",UDM,,,,
+Mandera,Ali Roba,,,"Roba, Ali Ibrahim",UDM,Ali Roba,UDM,,
+Marsabit,Mohamed Said Chute,,,"Chute, Mohamed Said",UDA,Mohamed Chute,UDA,41760,
+Isiolo,Fatuma Dullo,,,"Adan, Dullo Fatuma",JUBILEE,Adan Dulo Fatuma,Jubilee,,
+Meru,Kathuri Murungi,,,"Kathuri, Murungi",UDA,,,,
+Tharaka-Nithi,Gataya Mwenda,,,"Mwenda, Gataya Mo Fire",UDA,Mwenda Gataya,UDA,71246,
+Embu,Alexander Mundigi,,,"Mundigi, Alexander Munyi",DP,Alexander Mundigi,Democratic Party,81162,
+Kitui,,,,"Wambua, Enoch Kiio",WDM-K,Enock Wambua,Wiper,191317,A lists Enoch Wambua (Wiper) with no county stated; name_a left blank; C and B give Wambua
+Machakos,Agnes Kavindu Muthama,,,"Muthama, Agnes Kavindu",WDM-K,Agnes Kavindu,Wiper,155883,
+Makueni,Dan Maanzo,,,"Maanzo, Daniel Kitonga",WDM-K,Daniel Maanzo,Wiper,177273,
+Nyandarua,John Methu,,,"Methu, John Muhia",UDA,John Methu,UDA,185337,
+Nyeri,Wahome Wamatinga,,,"Wamatinga, Wahome",UDA,,,,
+Kirinyaga,James Murango,,,"Murango, James Kamau",UDA,James Kamau Murango,UDA,,
+Murang'a,Joe Nyutu,,,"Ngugi, Joe Joseph Nyutu",UDA,,,,
+Kiambu,Karungo Thang'wa,,,"Thangwa, Paul Karungo",UDA,Karungo Thang'wa,UDA,579411,
+Turkana,James Lomenen Ekomwa,,,"Ekomwa, James Lomenen",JUBILEE,,,,
+West Pokot,Julius Murgor,,,"Recha, Julius Murgor",UDA,Julius Murgor,UDA,72240,
+Samburu,Lelegwe Ltumbesi,,,"Lelegwe, Steve Ltumbesi",UDA,Steve Lelegwe,UDA,40066,
+Trans Nzoia,Allan Chesang,,,"Chesang, Allan Kiprotich",UDA,Allan Chesang,UDA,123793,
+Uasin Gishu,Jackson Mandago,,,"Mandago, Jackson Kiplagat",UDA,Jackson Mandago,UDA,252800,
+Elgeyo/Marakwet,Onesmus Kipchumba Murkomen,,,"Kisang, William Kipkemoi",UDA,Kipchumba Murkomen,,141091,"CONFLICT person: A/C Murkomen vs B Kisang, William Kipkemoi (B may be post-2022 replacement)"
+Nandi,Samson Cherargei,,,"Cherarkey, Samson",UDA,,,,
+Baringo,William Cheptumo,,,,,William Cheptumo,UDA,141777,B lists no name; A and C give Cheptumo
+Laikipia,John Kinyua,,,"Nderitu, John Kinyua",UDA,John Kinyua,UDA,59947,
+Nakuru,Tabitha Keroche,,,"Keroche, Tabitha Karanja",UDA,Tabitha Karanja,,442864,
+Narok,Ledama Ole Kina,,,"Olekina, Ledama",ODM,Ledama Olekina,,135108,
+Kajiado,Samuel Kanar Seki,,,"Seki, Lenku Ole Kanar",UDA,,,,
+Kericho,Aaron Cheruiyot,,,"Cheruiyot, Aaron Kipkirui",UDA,Aaron Cheruiyot,UDA,292295,
+Bomet,Hillary Sigei,,,"Wakili, Hillary Kiprotich Sigei",UDA,Hillary Sigei,UDA,237192,
+Kakamega,,,,"Khalwale, Boni",UDA,Boni Khalwale,UDA,247860,Not in A
+Vihiga,Godfrey Osotsi,,,"Osotsi, Godfrey Atieno",ODM,,,,
+Bungoma,Moses Wetangula,,,"Wafula, David Wakoli",FORD-K,Moses Wetang'ula,Ford Kenya,286143,"CONFLICT person: A/C Wetangula vs B Wafula, David Wakoli (B may be post-2022 replacement)"
+Busia,Okiya Omtata,,,"Okoiti, Andrew Omtatah",NRA,Okiya Omtatah,NRA,171681,
+Siaya,Oburu Odinga,,,"Oginga, Oburu",ODM,Oburu Odinga,ODM,285595,
+Kisumu,Tom Ojienda,,,"Ojienda, Odhiambo Tom",ODM,Tom Ojienda,ODM,413121,
+Homa Bay,Moses Kajwang,,,"Kajwang', Moses Otieno",ODM,Moses Kajwang',ODM,353882,
+Migori,Eddy Oketch,,,"Oketch, Eddy Gicheru",ODM,Eddy Oketch,ODM,295228,
+Kisii,Richard Onyonka,,,"Onyonka, Richard Momoima",ODM,,,,
+Nyamira,Erick Okong'o Omogeni,,,"Mogeni, Erick Okong'o",ODM,Okong'o Omogeni,,96432,
+Nairobi City,Edwin Sifuna,ODM,,"Sifuna, Edwine Watenya",ODM,Edwin Sifuna,ODM,716876,Party_a ODM stated in A

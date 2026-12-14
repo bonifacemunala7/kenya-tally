@@ -1,0 +1,100 @@
+-- Election-agnostic schema. One database can hold any number of elections (2022 archive,
+-- 2027 live, rehearsals). Boundaries are stored per election because they can change.
+
+CREATE TABLE IF NOT EXISTS elections(
+  id     TEXT PRIMARY KEY,                       -- e.g. ke2022, ke2027
+  name   TEXT NOT NULL,
+  year   INTEGER,
+  kind   TEXT NOT NULL DEFAULT 'official' CHECK(kind IN ('official','parallel','simulation')),
+  status TEXT NOT NULL DEFAULT 'archived',       -- archived | live | rehearsal | ...
+  note   TEXT
+);
+
+-- The elective seats. level = the geographic level at which one contest is decided.
+CREATE TABLE IF NOT EXISTS races(
+  election_id TEXT NOT NULL,
+  code  TEXT NOT NULL,                           -- president, governor, senator, woman_rep, mp, mca
+  name  TEXT NOT NULL,
+  level TEXT NOT NULL CHECK(level IN ('national','county','constituency','ward')),
+  ord   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY(election_id, code)
+);
+
+-- Geography as a tree. path is a materialised path ("/1/15/68/") so a whole subtree is one range scan.
+CREATE TABLE IF NOT EXISTS regions(
+  id INTEGER PRIMARY KEY,
+  election_id TEXT NOT NULL,
+  level TEXT NOT NULL CHECK(level IN ('national','county','constituency','ward','station')),
+  code  TEXT NOT NULL,
+  name  TEXT NOT NULL,
+  parent_id INTEGER,
+  path  TEXT NOT NULL DEFAULT '',
+  registered INTEGER,
+  UNIQUE(election_id, level, code)
+);
+CREATE INDEX IF NOT EXISTS ix_regions_path   ON regions(election_id, path);
+CREATE INDEX IF NOT EXISTS ix_regions_parent ON regions(parent_id);
+CREATE INDEX IF NOT EXISTS ix_regions_level  ON regions(election_id, level);
+
+CREATE TABLE IF NOT EXISTS parties(
+  election_id TEXT NOT NULL,
+  abbr TEXT NOT NULL, name TEXT, colour TEXT,
+  PRIMARY KEY(election_id, abbr)
+);
+
+-- A candidate stands in exactly one contest = (race, contest_region_id).
+CREATE TABLE IF NOT EXISTS candidates(
+  id INTEGER PRIMARY KEY,
+  election_id TEXT NOT NULL,
+  race TEXT NOT NULL,
+  contest_region_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  party TEXT,
+  running_mate TEXT,
+  UNIQUE(election_id, race, contest_region_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS sources(
+  id INTEGER PRIMARY KEY,
+  election_id TEXT NOT NULL,
+  key TEXT NOT NULL, label TEXT, url TEXT, note TEXT,
+  UNIQUE(election_id, key)
+);
+
+-- Votes are stored at the LOWEST level they were reported (e.g. county for the presidency in the
+-- 2022 county table, polling station once Form 34A data exists) and summed upward by path.
+CREATE TABLE IF NOT EXISTS results(
+  candidate_id INTEGER NOT NULL,
+  region_id    INTEGER NOT NULL,
+  votes        INTEGER CHECK(votes IS NULL OR votes >= 0),   -- NULL = declared winner, vote count not loaded
+  source_id    INTEGER,
+  PRIMARY KEY(candidate_id, region_id)
+);
+CREATE INDEX IF NOT EXISTS ix_results_region ON results(region_id);
+
+-- Turnout/quality facts for a reporting region and race, and how complete the candidate list is.
+CREATE TABLE IF NOT EXISTS contest_status(
+  race TEXT NOT NULL,
+  region_id INTEGER NOT NULL,
+  registered INTEGER, valid INTEGER, rejected INTEGER,
+  coverage TEXT NOT NULL DEFAULT 'complete' CHECK(coverage IN ('complete','winner_only','partial')),
+  source_id INTEGER,
+  PRIMARY KEY(race, region_id)
+);
+
+-- Officially published totals kept separately so they can be reconciled against summed rows.
+CREATE TABLE IF NOT EXISTS reference_totals(
+  candidate_id INTEGER NOT NULL,
+  region_id INTEGER NOT NULL,
+  votes INTEGER NOT NULL,
+  source_id INTEGER,
+  PRIMARY KEY(candidate_id, region_id)
+);
+
+-- Hash-chained record of every file imported (provenance + tamper evidence).
+CREATE TABLE IF NOT EXISTS import_log(
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL, election_id TEXT NOT NULL, file TEXT NOT NULL,
+  sha256 TEXT NOT NULL, rows INTEGER NOT NULL,
+  prev_hash TEXT NOT NULL, hash TEXT NOT NULL
+);

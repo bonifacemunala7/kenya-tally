@@ -1,0 +1,350 @@
+no,name,constituency,party,category
+1,"Adagala, Beatrice Kahai",Vihiga,ANC,cwr
+2,"Denar, Joseph Hamisi",Nominated,ANC,nominated
+3,"Gimose, Charles Gumini",Hamisi,ANC,constituency
+4,"Ikana, Frederick Lusuli",Shinyalu,ANC,constituency
+5,"Injendi, Moses Malulu",Malava,ANC,constituency
+6,"Kagesi, Kivai Ernest Ogesi",Vihiga,ANC,constituency
+7,"Omboko, Milemba Jeremiah",Emuhaya,ANC,constituency
+8,"Tandaza, Kassim Sawa",Matuga,ANC,constituency
+9,"Koech, Victor Kipngetich",Chepalungu,CCM,constituency
+10,"Barasa, Patrick Simiyu",Cherangany,DAP-K,constituency
+11,"Bisau, Maurice Kakai",Kiminini,DAP-K,constituency
+12,"Oyugi, Dick Maungu",Luanda,DAP-K,constituency
+13,"Salasya, Peter Kalerwa",Mumias East,DAP-K,constituency
+14,"Wamboka, Nelson Jack",Bumula,DAP-K,constituency
+15,"Ruku, Geoffrey Kariuki Kiringa",Mbeere North,DP,constituency
+16,"Chikati, John Murumba",Tongaren,FORD-K,constituency
+17,"Kalasinga, Joseph Simiyu Wekesa Majimbo",Kabuchai,FORD-K,constituency
+18,"Makali, John Okwisia",Kanduyi,FORD-K,constituency
+19,"Wambilianga, Catherine Nanjala",Busia,FORD-K,cwr
+20,"Wanyonyi, Ferdinand Kevin",Kwanza,FORD-K,constituency
+21,"Wanyonyi, Martin Pepela",Webuye West,FORD-K,constituency
+22,"Muli, Fabian Kyule",Kangundo,GDDP,constituency
+23,"Abdul, Rahim Dawood",North Imenti,Independent,constituency
+24,"Ahmed, Shakeel Ahmed Shabbir",Kisumu East,Independent,constituency
+25,"Caroline, Jeptoo Ng'elechei",Elgeyo Marakwet,Independent,cwr
+26,"Karauri, Ronald Kamwiko",Kasarani,Independent,constituency
+27,"Kitilai, Ole Ntutu",Narok South,Independent,constituency
+28,"Kururia, Elijah Njore Njoroge",Gatundu North,Independent,constituency
+29,"Marubu, Monicah Muthoni",Lamu,Independent,cwr
+30,"Mohammed, Fatuma Zainabu",Migori,Independent,cwr
+31,"Mulanya, Geoffrey Ekesa",Nambale,Independent,constituency
+32,"Mwalyo, Joshua Mbithi Mutua",Masinga,Independent,constituency
+33,"Nebart, Bernard Muriuki",Mbeere South,Independent,constituency
+34,"Toroitich, Timothy Kipchumba",Marakwet West,Independent,constituency
+35,"Abdirahman, Mohamed Abdi",Lafey,JP,constituency
+36,"Arama, Samuel",Nakuru Town West,JP,constituency
+37,"Bonaya, Mumina Gollo",Isiolo,JP,cwr
+38,"Chege, Sabina Wanjiru",Nominated,JP,nominated
+39,"Hassan, Abdi Yusuf",Kamkunji,JP,constituency
+40,"Ithinji, Dr. Shadrack Mwiti",South Imenti,JP,constituency
+41,"Karitho, Kiili Daniel",Igembe Central,JP,constituency
+42,"Kiaraho, David Njuguna",Ol Kalou,JP,constituency
+43,"Korere, Sarah Paulata",Laikipia North,JP,constituency
+44,"Koyi, John Waluke",Sirisia,JP,constituency
+45,"Kwenya, Thuku Zachary",Kinangop,JP,constituency
+46,"Lomwa, Joseph Samal",Isiolo North,JP,constituency
+47,"Maina, Mwago Amos",Starehe,JP,constituency
+48,"Mogaka, Stephen M.",West Mugirango,JP,constituency
+49,"Mohamed, Aden Daudi",Wajir East,JP,constituency
+50,"Mongina, Jerusha Momanyi",Nyamira,JP,cwr
+51,"Mrembo, Irene Njoki",Bahati,JP,constituency
+52,"Muiruri, Muthama Stanley",Lamu West,JP,constituency
+53,"Mwenje, Mark Samuel Muriithi",Embakasi West,JP,constituency
+54,"Ngikolong, Nicholas Ng'ikor Nixon",Turkana East,JP,constituency
+55,"Nyamai, Rachael Kaki",Kitui South,JP,constituency
+56,"Obo, Ruweida Mohamed",Lamu East,JP,constituency
+57,"Pareiyo, Agnes Mantaine",Narok North,JP,constituency
+58,"Shake, Peter Mbogho",Mwatate,JP,constituency
+59,"Shurie, Abdi Omar",Balambala,JP,constituency
+60,"Siyad, Amina Udgoon",Garissa,JP,cwr
+61,"Tubi, Bidu Mohamed",Isiolo South,JP,constituency
+62,"Wehliye, Adan Keynan",Eldas,JP,constituency
+63,"Abdullahi, Amina Dika",Tana River,KANU,cwr
+64,"Guyo, Adhe Wario",North Horr,KANU,constituency
+65,"Kassait, William Kamket",Tiaty,KANU,constituency
+66,"Lentoijoni, Jackson Lekumontare",Samburu East,KANU,constituency
+67,"Lesuuda, Josephine Naisula",Samburu West,KANU,constituency
+68,"Sunkuli, Julius Lekakeny Ole",Kilgoris,KANU,constituency
+69,"Kasiwai, Rael Chepkemoi",West Pokot,KUP,cwr
+70,"Pkosing, David Losiakou",Pokot South,KUP,constituency
+71,"Titus, Lotee",Kacheliba,KUP,constituency
+72,"Mule, Caleb Mutiso",Machakos Town,MCCP,constituency
+73,"Mutuse, Eckomas Mwengi",Kibwezi West,MCCP,constituency
+74,"Ochieng, David Ouma",Ugenya,MDG,constituency
+75,"Abdi, Abdi Ali",Ijara,NAP-K,constituency
+76,"Aburi, Lawrence Mpuru",Tigania East,NOPEU,constituency
+77,"Abdirahman, Husseinweytan Mohamed",Mandera East,ODM,constituency
+78,"Abuor, Paul",Rongo,ODM,constituency
+79,"Adow, Mohamed Aden",Wajir South,ODM,constituency
+80,"Amollo, Paul Otiende",Rarieda,ODM,constituency
+81,"Atandi, Samuel Onunga",Alego Usonga,ODM,constituency
+82,"Bady, Bady Twalib",Jomvu,ODM,constituency
+83,"Barongo, Nolfason Obadiah",Bomachoge Borabu,ODM,constituency
+84,"Bedzimba, Rashid Juma",Kisauni,ODM,constituency
+85,"Busia, Ruth Adhiambo Odinga",Kisumu,ODM,cwr
+86,"Buyu, Rozaah Akinyi",Kisumu West,ODM,constituency
+87,"Chimba, Zamzam Mohamed",Mombasa,ODM,cwr
+88,"Elachi, Beatrice Kadeveresia",Dagoretti North,ODM,constituency
+89,"Farah, Yussuf Mohamed",Wajir West,ODM,constituency
+90,"Francis, Kajwang’ Tom Joseph",Ruaraka,ODM,constituency
+91,"Gisairo, Clive Ombane",Kitutu Masaba,ODM,constituency
+92,"Gogo, Lilian Achieng",Rangwe,ODM,constituency
+93,"Guyo, Ali Wario",Garsen,ODM,constituency
+94,"Hamisi, Kakuta Maimai",Kajiado East,ODM,constituency
+95,"Hiribae, Said Buya",Galole,ODM,constituency
+96,"Jehow, Fatuma Abdi",Wajir,ODM,cwr
+97,"Kaluma, George Peter Opondo",Homa Bay Town,ODM,constituency
+98,"Kanchory, Elijah Memusi",Kajiado Central,ODM,constituency
+99,"Katana, Paul Kahindi",Kaloleni,ODM,constituency
+100,"Khodhe, Phelix Odiwuor",Langata,ODM,constituency
+101,"Kibagendi, Antoney",Kitutu Chache South,ODM,constituency
+102,"Kiti, Richard Ken Chonga",Kilifi South,ODM,constituency
+103,"Kombe, Harrison Garama",Magarini,ODM,constituency
+104,"Luyai, Caleb Amisi",Saboti,ODM,constituency
+105,"Machele, Mohamed Soud",Mvita,ODM,constituency
+106,"Manduku, Daniel Ogwoka",Nyaribari Masaba,ODM,constituency
+107,"Masara, Peter Francis",Suna West,ODM,constituency
+108,"Masito, Fatuma Hamisi",Kwale,ODM,cwr
+109,"Mayaka, Irene Nyakerario",Nominated,ODM,nominated
+110,"Mboko, Mishi Juma Khamisi",Likoni,ODM,constituency
+111,"Mohamed, Abdikadir Hussein",Lagdera,ODM,constituency
+112,"Mohamed, Junet Sheikh Nuh",Suna East,ODM,constituency
+113,"Mohamed, Umulkher Harun",Nominated,ODM,nominated
+114,"Mugabe, Innocent Maino",Likuyani,ODM,constituency
+115,"Muhanda, Elsie Busihile",Kakamega,ODM,cwr
+116,"Mukhwana, Titus Khamala",Lurambi,ODM,constituency
+117,"Mwale, Nicholas S. Tindi",Butere,ODM,constituency
+118,"Mwanyanje, Gertrude Mbeyu",Kilifi,ODM,cwr
+119,"Mnyazi, Amina Laura",Malindi,ODM,constituency
+120,"Nabii, Nabwera Daraja",Lugari,ODM,constituency
+121,"Nabuin, Paul Ekwom",Turkana North,ODM,constituency
+122,"Nabulindo, Peter Oscar",Matungu,ODM,constituency
+123,"Naicca, Johnson Manya",Mumias West,ODM,constituency
+124,"Namoit, John Ariko",Turkana South,ODM,constituency
+125,"Ng'ongo, John Mbadi",Nominated,ODM,nominated
+126,"Nyamita, Mark Ogolla",Uriri,ODM,constituency
+127,"Nyikal, James Wambura",Seme,ODM,constituency
+128,"Obara, Eve Akinyi",Kabondo Kasipul,ODM,constituency
+129,"Odanga, Geoffrey Makokha",Matayos,ODM,constituency
+130,"Odege, Tom Mboya",Nyatike,ODM,constituency
+131,"Odhiambo, Elisha Ochieng",Gem,ODM,constituency
+132,"Odhiambo, Millie Grace Akoth",Suba North,ODM,constituency
+133,"Odoyo, Okello Jared",Nyando,ODM,constituency
+134,"Oduor, Christine Ombaka",Siaya,ODM,cwr
+135,"Ogolla, Gideon Ochanda",Bondo,ODM,constituency
+136,"Oku, Edward Kaunya",Teso North,ODM,constituency
+137,"Okuome, Andrew Adipo",Karachuonyo,ODM,constituency
+138,"Oluoch, Anthony Tom",Mathare,ODM,constituency
+139,"Omanyo, Catherine Nakhabi",Busia,ODM,cwr
+140,"Omondi, Caroli",Suba South,ODM,constituency
+141,"Omwera, George Aladwa",Makadara,ODM,constituency
+142,"Ongili, Babu Owino Paul",Embakasi East,ODM,constituency
+143,"Orero, Peter Ochieng",Kibra,ODM,constituency
+144,"Oron, Joshua Odongo",Kisumu Central,ODM,constituency
+145,"Osero, Patrick Kibagendi",Borabu,ODM,constituency
+146,"Osogo, Bensuda Joyce Atieno",Homa Bay,ODM,cwr
+147,"Oundo, Wilberforce Ojiambo",Funyula,ODM,constituency
+148,"Owino, John Walter",Awendo,ODM,constituency
+149,"Owino, Martin Peters",Ndhiwa,ODM,constituency
+150,"Owuor, Joshua Aduma",Nyakach,ODM,constituency
+151,"Oyoo, James Onyango",Muhoroni,ODM,constituency
+152,"Oyula, Joseph H.",Maero Butula,ODM,constituency
+153,"Passaris, Esther Muthoni",Nairobi City,ODM,cwr
+154,"Sakimba, Parashina Samuel",Kajiado South,ODM,constituency
+155,"Shimbwa, Omar Mwinyi",Changamwe,ODM,constituency
+156,"Shinali, Bernard Masaka",Ikolomani,ODM,constituency
+157,"Wandayi, James Opiyo",Ugunja,ODM,constituency
+158,"Wangaya, Christopher Aseka",Khwisero,ODM,constituency
+159,"Wangwe, Emmanuel",Navakholo,ODM,constituency
+160,"Wanjala, Raphael Sauti Bitta",Budalangi,ODM,constituency
+161,"Were, Charles Ong'ondo",Kasipul,ODM,constituency
+162,"Wetangula, Timothy Wanyonyi",Westlands,ODM,constituency
+163,"Mupe, Anthony Kenga",Rabai,PAA,constituency
+164,"Rai, Samuel Gonzi",Kinango,PAA,constituency
+165,"Tungule, Charo Kenneth Kazungu",Ganze,PAA,constituency
+166,"Kiunjuri, Festus Mwangi",Laikipia East,TSP,constituency
+167,"Nduyo, Susan Ngugi",Tharaka-Nithi,TSP,cwr
+168,"Akuja, Protus Ewesit",Loima,UDA,constituency
+169,"Alfah, Miruka Ondieki",Bomachoge Chache,UDA,constituency
+170,"Ali, Abdisirat Khalif",Nominated,UDA,nominated
+171,"Bader, Salim Feisal",Msambweni,UDA,constituency
+172,"Barre, Hussein Abdi",Tarbaj,UDA,constituency
+173,"Bartoo, Phylis Jepkemoi",Moiben,UDA,constituency
+174,"Baya, Owen Yaa",Kilifi North,UDA,constituency
+175,"Biego, Paul Kibichy",Chesumei,UDA,constituency
+176,"Bowen, David Kangogo",Marakwet East,UDA,constituency
+177,"Chebor, Paul Kibet",Rongai,UDA,constituency
+178,"Chege, John Kiragu",Limuru,UDA,constituency
+179,"Chelule, Liza Chepkorir",Nakuru,UDA,cwr
+180,"Chepkonga, Kiprono Samwel",Ainabkoi,UDA,constituency
+181,"Chepkorir, Linet",Bomet,UDA,cwr
+182,"Chepkwony, Charity Kathambi",Njoro,UDA,constituency
+183,"Cherorot, Joseph Kimutai",Kipkelion East,UDA,constituency
+184,"Chesebe, Fred Kapondi",Mt. Elgon,UDA,constituency
+185,"Chumel, Samwel Moroto",Kapenguria,UDA,constituency
+186,"Double N, Pamela Njoki Njeru",Embu,UDA,cwr
+187,"Duale, Aden Bare",Garissa Township,UDA,constituency
+188,"Emathe, Joseph Namuar",Turkana Central,UDA,constituency
+189,"Gachagua, George N.",Ndaragwa,UDA,constituency
+190,"Gachobe, Samuel Kinuthia",Subukia,UDA,constituency
+191,"Gakuya, James Mwangi",Embakasi North,UDA,constituency
+192,"Gathiru, Mejjadonk Benjamin",Embakasi Central,UDA,constituency
+193,"Gichohi, Kaguchia John Philip",Mukurweini,UDA,constituency
+194,"Gichuki, Edwin Mugo",Mathioya,UDA,constituency
+195,"Gikaria, David",Nakuru Town East,UDA,constituency
+196,"Gitari, Joseph Gachoki",Kirinyaga Central,UDA,constituency
+197,"Gitau, Faith Wairimu",Nyandarua,UDA,cwr
+198,"Githinji, Robert Gichimu",Gichugu,UDA,constituency
+199,"GK, George Macharia Kariuki",Ndia,UDA,constituency
+200,"Ichung'wah, Anthony Kimani",Kikuyu,UDA,constituency
+201,"Ikiara, Dorothy Muthoni",Nominated,UDA,nominated
+202,"Iraya, Joseph Wainaina",Nominated,UDA,nominated
+203,Jhanda Zaheer,Nyaribari Chache,UDA,constituency
+204,"Kagiri, Jane Wangechi",Laikipia,UDA,cwr
+205,"Kagombe, Gabriel Gathuka",Gatundu South,UDA,constituency
+206,"Kahangara, Joseph Mburu",Lari,UDA,constituency
+207,"Kahugu, Eric Mwangi",Mathira,UDA,constituency
+208,"Kailemia, Elizabeth Karambu",Meru,UDA,cwr
+209,"Kamuren, Charles",Baringo South,UDA,constituency
+210,"Kandie, Joshua Chepyegon",Baringo Central,UDA,constituency
+211,"Karani, Stephen Wachira",Laikipia West,UDA,constituency
+212,"Karemba, Eric Muchangi",Njiru Runyenjes,UDA,constituency
+213,"Kemei, Beatrice Chepng'eno",Kericho,UDA,cwr
+214,"Kemei, Justice Kipsang",Sigowet/Soin,UDA,constituency
+215,"Kemero, Maisori Marwa Kitayama",Kuria East,UDA,constituency
+216,"Kihara, Jayne Wanjiru Njeri",Naivasha,UDA,constituency
+217,"Kihungi, Peter Irungu",Kangema,UDA,constituency
+218,"Kilel, Richard Cheruiyot",Bomet Central,UDA,constituency
+219,"Kimani, Francis Kuria",Molo,UDA,constituency
+220,"Kingara, Simon Ng'ang'a",Ruiru,UDA,constituency
+221,"Kipbiwot, Julius Melly",Tinderet,UDA,constituency
+222,"Kipgnor, Reuben Kiborek",Mogotio,UDA,constituency
+223,"Kipkoech, Gideon Kimaiyo",Keiyo South,UDA,constituency
+224,"Kipkoros, Joseph Makilap",Baringo North,UDA,constituency
+225,"Kiplagat, David",Soy,UDA,constituency
+226,"Kiprono, Mutai Alfred",Kuresoi North,UDA,constituency
+227,"Kipyegon, Johana Ng'eno",Emurua Dikirr,UDA,constituency
+228,"Kirima, Moses Nguchine",Central Imenti,UDA,constituency
+229,"Kirwa, Abraham Kipsang",Mosop,UDA,constituency
+230,"Kitany, Marianne Jebet",Aldai,UDA,constituency
+231,"Kitur, Bernard Kibor",Nandi Hills,UDA,constituency
+232,"Koech, Nelson",Belgut,UDA,constituency
+233,"Komingoi, Kibet Kirui",Bureti,UDA,constituency
+234,"Korir, Adams Kipsanai",Keiyo North,UDA,constituency
+235,"Kosgei, Hilary Kiplangat",Kipkelion West,UDA,constituency
+236,"Kosgei, Jackson Kipkemoi",Nominated,UDA,nominated
+237,"Langat, Benjamin Kipkirui",Ainamoi,UDA,constituency
+238,"Lelmengit, Josses Kiptoo Kosgey",Emgwen,UDA,constituency
+239,"Lemanken, Aramat",Narok East,UDA,constituency
+240,"Lenguris, Pauline",Samburu,UDA,cwr
+241,"Letipila, Dominic Eli",Samburu North,UDA,constituency
+242,"Lochakapong, Peter Sigor",Sigor,UDA,constituency
+243,"Logova, Sloya Clement",Sabatia,UDA,constituency
+244,"M'Anaiba, Julius Taitumu",Igembe North,UDA,constituency
+245,"Maina, Betty Njeri",Murang'a,UDA,cwr
+246,"Maina, Jane Njeri",Kirinyaga,UDA,cwr
+247,"Maingi, Mary",Mwea,UDA,constituency
+248,"Mathenge, Duncan Maina",Nyeri Town,UDA,constituency
+249,"Mbai, Nimrod Mbithuka",Kitui East,UDA,constituency
+250,"Mbiuki, Japhet Miriti",Kareke,UDA,constituency
+251,"Mizighi, Lydia Haika Mnene",Taita Taveta,UDA,cwr
+252,"Mohamed, Mohamed Ali",Nyali,UDA,constituency
+253,"Mokaya, Nyakundi Japheth",Kitutu Chache North,UDA,constituency
+254,"Muchira, Michael Mwangi",Ol Jorok,UDA,constituency
+255,"Muge, Cynthia Jepkosgei",Nandi,UDA,cwr
+256,"Muhia, Wanjiku",Kipipiri,UDA,constituency
+257,"Mukunji, John Gitonga Mwaniki",Manyatta,UDA,constituency
+258,"Munyoro, Joseph Kamau",Kigumo,UDA,constituency
+259,"Muratha, Anne Wanjiku Mugo",Kiambu,UDA,cwr
+260,"Muriu, Wakili Edward",Gatanga,UDA,constituency
+261,"Murugara, George Gitonga",Tharaka,UDA,constituency
+262,"Murwithania, Rindikiri Mugambi",Buuri,UDA,constituency
+263,"Musau, Vincent Musyoka",Mwala,UDA,constituency
+264,"Mutua, Didmus Wekesa Barasa",Kimilili,UDA,constituency
+265,"Mutunga, John Kanyuithia",Tigania West,UDA,constituency
+266,"Mwafrika, Augustine Kamande",Royasambu,UDA,constituency
+267,"Mwangi, Geoffrey Wandeto",Tetu,UDA,constituency
+268,"Mwangi, Teresia Wanjiru",Nominated,UDA,nominated
+269,"Mwirigi, John Paul",Igembe South,UDA,constituency
+270,"Nanok, Daniel Epuyo",Turkana West,UDA,constituency
+271,"Ndung'u, George Koimburi",Juja,UDA,constituency
+272,"Ng'ang'a, Alice Wambui",Thika Town,UDA,constituency
+273,"Ngitit, Cecilia Asinyen",Turkana,UDA,cwr
+274,"Nguro, Onesmus Ngogoyo",Kajiado North,UDA,constituency
+275,"Njoroge, Mary Wamaua Waithira",Maragwa,UDA,constituency
+276,"Ntwiga, Patrick Munene",Chuka/Igambang'ombe,UDA,constituency
+277,"Nyamoko, Joash Nyamache",North Mugirango,UDA,constituency
+278,"Nyoro, Samson Ndindi",Kiharu,UDA,constituency
+279,"Onyiego, Silvanus Osoro",South Mugirango,UDA,constituency
+280,"Otucho, Mary Emaase",Teso South,UDA,constituency
+281,"Pukose, Robert (Dr.)",Endebess,UDA,constituency
+282,"Raso, Dido Ali",Saku,UDA,constituency
+283,"Risa, Sunkuiya George",Kajiado West,UDA,constituency
+284,"Robi, Mathias Nyamabe",Kuria West,UDA,constituency
+285,"Rutto, Julius Kipletting",Kesses,UDA,constituency
+286,"Saney, Ibrahim Abdi",Wajir North,UDA,constituency
+287,"Sankaire, Leah Sopiato",Kajiado,UDA,cwr
+288,"Sergon, Flowrence Jematiah",Baringo,UDA,cwr
+289,"Shollei, Gladys Jepkosgei Boss",Uasin Gishu,UDA,cwr
+290,"Sigei, Francis Kipyegon arap",Sotik,UDA,constituency
+291,"Sirma, Musa Cherutich",Eldama Ravine,UDA,constituency
+292,"Sitati, Daniel Wanyama",Webuye West,UDA,constituency
+293,"Sitienei, Janet Jepkemboi",Turbo,UDA,constituency
+294,"Siyoi, Lillian Chebet",Trans Nzoia,UDA,cwr
+295,"Sudi, Oscar Kipchumba",Kapseret,UDA,constituency
+296,"Tongoyo, Gabriel Koshal",Narok West,UDA,constituency
+297,"Tonkei, Rebecca Noonaishi",Narok,UDA,cwr
+298,"Tonui, Joseph Kipkosgei",Kuresoi South,UDA,constituency
+299,"Wachira, Rahab Mukami",Nyeri,UDA,cwr
+300,"Wahome, Alice Muthoni",Kandara,UDA,constituency
+301,"Wainaina, Antony Njoroge",Kieni,UDA,constituency
+302,"Wainaina, Michael Wambugu",Othaya,UDA,constituency
+303,"Waithaka, John Machua",Kiambu,UDA,constituency
+304,"Wamacukuru, James Githua Kamau",Kabete,UDA,constituency
+305,"Wamuchomba, Gathoni",Githunguri,UDA,constituency
+306,"Wanjiku, John Njuguna",Kiambaa,UDA,constituency
+307,"Wanjira, Martha Wangari",Gilgil,UDA,constituency
+308,"Waqo, Naomi Jillo",Marsabit,UDA,cwr
+309,"Waweru, John Kiarie",Dagoretti South,UDA,constituency
+310,"Yakub, Farah Salah",Fafi,UDA,constituency
+311,"Yegon, Brighton Leonard",Konoin,UDA,constituency
+312,"Yegon, Richard Kipkemoi",Bomet East,UDA,constituency
+313,"Abdullahi, Bashir Sheikh",Mandera North,UDM,constituency
+314,"Chiforomodo, Mangale Munga",Lungalunga,UDM,constituency
+315,"Haro, Abdul Ebrahim",Mandera South,UDM,constituency
+316,"Hassan, Kulow Maalim",Banissa,UDM,constituency
+317,"Harun, Suleka Hulbale",Nominated,UDM,nominated
+318,"Lekuton, Joseph",Laisamis,UDM,constituency
+319,"Sheikh, Umul Ker Kassim",Mandera,UDM,cwr
+320,"Yussuf, Adan Haji",Mandera West,UDM,constituency
+321,"Mamwacha, Onchoke Charles",Bonchari,UPA,constituency
+322,"Jaldesa, Guyo Waqo",Moyale,UPIA,constituency
+323,"Yakub, Adow Kuno",Bura,UPIA,constituency
+324,"Abdi, Khamis Chome",Voi,WDM,constituency
+325,"Aburi, Donya Dorice",Kisii,WDM,cwr
+326,"Basil, Robert Ngui",Yatta,WDM,constituency
+327,"Bwire, John Okano",Taveta,WDM,constituency
+328,"Kamene, Joyce",Machakos,WDM,cwr
+329,"Kasalu, Irene Muthoni",Kitui,WDM,cwr
+330,"Kiamba, Suzanne Ndunge",Makueni,WDM,constituency
+331,"Kimilu, Joshua Kivinda",Kaiti,WDM,constituency
+332,"King'ola, Patrick Makau",Mavoko,WDM,constituency
+333,"Maalim, Farah",Dadaab,WDM,constituency
+334,"Mawathe, Julius Musili",Embakasi South,WDM,constituency
+335,"Mbalu, Jessica Nduku Kiko",Kibwezi East,WDM,constituency
+336,"Mboni, David Mwalika",Kitui Rural,WDM,constituency
+337,"Mbui, Robert",Kathiani,WDM,constituency
+338,"Momanyi, Innocent Obiri",Bomachoge Borabu,WDM,constituency
+339,"Mule, Stephen Mutinda",Matungulu,WDM,constituency
+340,"Mulu, Makali Benson",Kitui Central,WDM,constituency
+341,"Mulyungi, Gideon Mutemi",Mwingi Central,WDM,constituency
+342,"Mumo, Rose Museo",Makueni,WDM,cwr
+343,"Mwakuwona, Danson Mwashako",Wundanyi,WDM,constituency
+344,"Nguna, Charles Ngusya",Mwingi West,WDM,constituency
+345,"Nyenze, Edith Vethi",Kitui West,WDM,constituency
+346,"Nzambia, Thudeeus Kithua",Kilome,WDM,constituency
+347,"Nzengu, Paul Musyimi",Mwingi North,WDM,constituency
+348,"Nzioka, Erastus Kivasu",Mbooni,WDM,constituency
+349,Member yet to be sworn-in,Nominated,WDM,nominated

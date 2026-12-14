@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Load data</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo" aria-hidden="true">KE</div><div><h1>Load or update data</h1><p><a href="/">Back to results</a></p></div></div>
+</header>
+<main>
+  <div class="banner" id="disabled" hidden>Admin is switched off on this server. Start it with <code>KT_ADMIN_TOKEN=your-long-secret python manage.py serve</code>.</div>
+
+  <section class="card">
+    <h2>1. Sign in</h2>
+    <p class="sub">The admin token is set when the server starts. It is kept in this page only and is never stored.</p>
+    <label for="token">Admin token</label><br>
+    <input id="token" type="password" autocomplete="off" class="w-lg">
+  </section>
+
+  <section class="card">
+    <h2>2. Pick the election</h2>
+    <label for="eid">Election id</label><br>
+    <input id="eid" list="elist" placeholder="ke2027" class="w-md" autocomplete="off">
+    <datalist id="elist"></datalist>
+    <p class="sub">Existing id: adds to or updates that election. New id: fill in the details below to create it.</p>
+    <details id="newbox"><summary>Election details (needed only for a new election, or to change them)</summary>
+      <p><label for="ename">Name</label><br><input id="ename" placeholder="2027 General Election" class="w-lg"></p>
+      <p><label for="eyear">Year</label><br><input id="eyear" type="number" placeholder="2027" class="w-sm"></p>
+      <p><label for="ekind">Kind</label><br><select id="ekind"><option>official</option><option>parallel</option><option>simulation</option></select>
+         <label for="estatus">&nbsp;Status</label> <select id="estatus"><option>live</option><option>rehearsal</option><option>declared</option><option>archived</option></select></p>
+      <p><label for="enote">Note shown on every page (optional)</label><br><input id="enote" class="w-xl"></p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>3. Choose the CSV files</h2>
+    <p class="sub">File names must be exactly: regions.csv, parties.csv, candidates.csv, results.csv, status.csv, reference.csv, sources.csv. Load order is handled for you. Templates are in <code>data/templates/</code>.</p>
+    <input id="files" type="file" accept=".csv,text/csv" multiple>
+    <ul id="flist"></ul>
+    <p>
+      <button id="check" type="button">Check only (saves nothing)</button>
+      <button id="load" type="button">Load into the database</button>
+    </p>
+    <div id="out" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2>Election status</h2>
+    <p class="sub">Use <b>live</b> while counting, <b>declared</b> once results are final, <b>archived</b> later. Pages say "LEADING" while live and "WON" once declared or archived.</p>
+    <select id="sstatus"><option>rehearsal</option><option>live</option><option>declared</option><option>archived</option></select>
+    <button id="setstatus" type="button">Set status for the election above</button>
+    <div id="sout" aria-live="polite"></div>
+  </section>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

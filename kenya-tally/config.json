@@ -1,0 +1,33 @@
+{
+  "app": {
+    "title": "Kenya Election Results",
+    "subtitle": "Results by seat, from polling station to national",
+    "logo_text": "KE",
+    "footer": "Figures are shown as loaded from the sources listed on each page. Check the source documents before relying on any number."
+  },
+  "theme": {
+    "accent": "#0b6e4f",
+    "accent_dark": "#3ddc97",
+    "radius": "12px"
+  },
+  "default_election": "ke2022",
+  "features": {
+    "show_sources": true,
+    "show_reference_check": true,
+    "show_search": true,
+    "page_size": 50
+  },
+  "races": [
+    {"code": "president", "name": "President", "short": "President", "level": "national"},
+    {"code": "governor", "name": "Governor", "short": "Governor", "level": "county"},
+    {"code": "senator", "name": "Senator", "short": "Senator", "level": "county"},
+    {"code": "woman_rep", "name": "Woman Representative", "short": "Woman Rep", "level": "county"},
+    {"code": "mp", "name": "Member of the National Assembly", "short": "MP", "level": "constituency"},
+    {"code": "mca", "name": "Member of County Assembly", "short": "MCA", "level": "ward"}
+  ],
+  "labels": {
+    "levels": {"national": "National", "county": "County", "constituency": "Constituency", "ward": "Ward", "station": "Polling station"},
+    "levels_plural": {"national": "National", "county": "Counties", "constituency": "Constituencies", "ward": "Wards", "station": "Polling stations"}
+  },
+  "expected_counts": {"county": 47, "constituency": 290, "ward": 1450}
+}
