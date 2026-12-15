@@ -24,15 +24,18 @@ class DataError(Exception):
 
 # --------------------------------------------------------------------------- connection / setup
 def connect(path):
-    con = sqlite3.connect(path)
+    con = sqlite3.connect(path, timeout=30)
     con.row_factory = sqlite3.Row
+    con.execute("PRAGMA busy_timeout=30000")
+    con.execute("PRAGMA synchronous=NORMAL")                    # safe with WAL; far fewer disk syncs per submission
     return con
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def init_db(con):
+    con.execute("PRAGMA journal_mode=WAL")                      # readers never block the writer (and vice versa)
     with open(os.path.join(HERE, "schema.sql"), encoding="utf-8") as f:
         con.executescript(f.read())
     migrate(con)
@@ -41,7 +44,8 @@ def init_db(con):
 
 def migrate(con):
     """Bring a database built by an older version up to date without losing data.
-    v1 -> v2: results.votes became nullable (declared winners whose vote count is not loaded)."""
+    v1 -> v2: results.votes became nullable (declared winners whose vote count is not loaded).
+    v2 -> v3: live transmission tables (agents, submissions, tx_events); created by schema.sql, nothing to convert."""
     info = {r["name"]: r for r in con.execute("PRAGMA table_info(results)")}
     if info and info["votes"]["notnull"]:
         con.executescript("""
@@ -564,7 +568,8 @@ def _flags(con, election, race, region):
         (SELECT SUM(r.votes) FROM results r JOIN candidates c ON c.id=r.candidate_id
           WHERE r.region_id=s.region_id AND c.race=s.race) AS summed
         FROM contest_status s JOIN regions g ON g.id=s.region_id
-        WHERE s.race=? AND g.election_id=? AND g.path>=? AND g.path<? AND s.coverage='complete'""",
+        WHERE s.race=? AND g.election_id=? AND g.path>=? AND g.path<? AND s.coverage='complete'
+          AND g.level!='station'""",     # station rows are checked when they are submitted; scanning 55,000 of them per view is slow
                          (race, election, lo, hi)):
         if m["valid"] is not None and m["summed"] is not None and m["summed"] != m["valid"]:
             flags.append(f"{m['name']}: reported valid votes {m['valid']:,}, but candidate rows add up to "

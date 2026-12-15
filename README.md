@@ -95,6 +95,43 @@ python manage.py export ke2027 results.csv      # flat file anyone can re-add
    county and national automatically.
 5. Older databases upgrade themselves: run any `manage.py` command and the schema migrates without losing data.
 
+## Transmission (2027 results from polling stations)
+
+Each polling station is a region under its ward. An agent at the station sends the counts for every seat; an
+accepted entry becomes ordinary results at that station, so county, constituency and ward totals, the public pages
+and the live "N of M stations reporting" bar all update by themselves.
+
+Set-up, in order:
+
+    python manage.py new-election ke2027 "2027 General Election" 2027 --copy-geography-from ke2022
+    python manage.py stations ke2027 stations.csv      # your real station list (all-or-nothing import)
+    python manage.py agents ke2027 tokens.csv          # one secret code per station; keep this file private
+    KT_ADMIN_TOKEN=<long secret> python manage.py serve --host 0.0.0.0 --port 8080
+    python manage.py rehearse                          # a SIMULATED election with 55,974 stations, for practice
+    python tools/loadtest.py --db copy.db --tokens tokens.csv --election tx2027
+
+* Agents open `/agent.html#<code>` on a phone. Counts are saved on the phone before sending and resent with the
+  same key until the server confirms, so a dropped signal never loses or double-counts an entry. A photo of the
+  signed form is shrunk on the phone to about 200 KB or less.
+* Checks: malformed entries are refused. Entries that look wrong (more votes than registered voters, turnout of
+  97% or more, over 10% rejected, one candidate with 99% or more, seats that disagree on ballots cast, a changed
+  entry after acceptance) are held. A reviewer approves or rejects them at `/review.html` (admin token), or a
+  second agent at the same station sending the same numbers confirms them.
+* Every submission is stored append-only and hash-chained; `python manage.py verify-tx` re-checks the chain.
+* The codes are stored only as hashes. The token CSVs are git-ignored; do not commit them.
+
+Measured load test (the rehearsal database, 55,974 stations, one form fetch plus one submission each, run on a
+2-core sandbox that also ran the load generator): all 55,974 accepted with 0 errors in 152 s (about 370 per
+second); submit latency p50 208 ms, p95 292 ms; national totals equalled the sum sent for all six seats; hash
+chain intact. During the flood the public live/summary refresh had p95 of 1.3 s. Real election night spreads
+this over hours, so the capacity is well above the need. This does not test real phones, real networks or
+a server on the internet.
+
+Deploying for real: this must run on an internet-facing server behind an HTTPS proxy (not on a phone in Termux).
+SQLite with one writer suits this volume; if you want several app servers, move to PostgreSQL. Store photos in
+object storage (55,000 photos at 200 KB is about 11 GB). The agent page needs a decision on identity (how codes
+are handed out and revoked), and SMS/USSD for stations with no data is not built.
+
 ## Before real use
 
 * **No login for the public site and no TLS.** Put it behind a reverse proxy with HTTPS if public, and use a long

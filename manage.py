@@ -9,6 +9,10 @@
   python manage.py list                   elections and how much of each seat is loaded
   python manage.py set-status ke2027 live|declared|archived|rehearsal
   python manage.py backup [folder]        consistent copy of the database (safe while serving)
+  python manage.py stations ke2027 stations.csv     load polling stations (station_code, station_name, ward_code, registered)
+  python manage.py agents ke2027 tokens.csv [--roster roster.csv]   create one login token per station; writes them ONCE
+  python manage.py rehearse [tx2027]      simulated election with ~55,000 stations and agents, for testing transmission
+  python manage.py verify-tx              check the hash chain over every submission ever received
   python manage.py serve [--port 8080] [--host 127.0.0.1]
       set KT_ADMIN_TOKEN=<long secret> before serve to enable the upload page at /admin.html
 
@@ -20,6 +24,7 @@ import sys
 
 import core
 import demo
+import transmit
 
 HERE = core.HERE
 
@@ -34,8 +39,9 @@ def open_db(a):
 def cmd_build(a):
     cfg = core.load_config(a.config)
     path = a.db or os.environ.get("KT_DB") or os.path.join(HERE, "kenya_tally.db")
-    if os.path.exists(path):
-        os.remove(path)
+    for p in (path, path + "-wal", path + "-shm"):
+        if os.path.exists(p):
+            os.remove(p)
     con, path = open_db(a)
     eid, summ = core.load_dir(con, os.path.join(HERE, "data", "2022"), cfg)
     print(f"loaded {eid}: " + ", ".join(f"{k} {v}" for k, v in summ.items()))
@@ -113,6 +119,60 @@ def cmd_backup(a):
     print("backup written:", core.backup(path, a.folder))
 
 
+def cmd_stations(a):
+    con, _ = open_db(a)
+    try:
+        n, diff = transmit.import_stations_file(con, a.election, a.file)
+    except core.DataError as e:
+        sys.exit(f"Import failed, nothing was changed: {e}")
+    print(f"loaded {n} polling stations into {a.election}")
+    if diff:
+        print(f"note: in {len(diff)} wards the stations' registered voters do not add up to the ward figure, e.g. "
+              f"{diff[0]['name']}: ward {diff[0]['ward_reg']:,} vs stations {diff[0]['stations_reg']:,}")
+
+
+def _write_tokens(path, tokens):
+    import csv
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["station_code", "station_name", "agent_name", "token"])
+        w.writerows(tokens)
+    os.chmod(path, 0o600)
+
+
+def cmd_agents(a):
+    con, _ = open_db(a)
+    roster = None
+    if a.roster:
+        roster = core.read_csv(a.roster, ["station_code"])
+    try:
+        tokens = transmit.issue_agents(con, a.election, roster)
+    except core.DataError as e:
+        sys.exit(str(e))
+    _write_tokens(a.out, tokens)
+    print(f"created {len(tokens)} agent tokens in {a.out}. Hand each token only to its own agent; the database keeps "
+          f"only a hash, so this file is the only copy. Delete it once the tokens are distributed.")
+
+
+def cmd_rehearse(a):
+    cfg = core.load_config(a.config)
+    con, path = open_db(a)
+    try:
+        info, tokens = transmit.rehearsal(con, cfg, a.election, a.from_election, a.per_station)
+    except core.DataError as e:
+        sys.exit(str(e))
+    out = a.out or os.path.join(HERE, a.election + "_tokens.csv")
+    _write_tokens(out, tokens)
+    print(f"{info['election']}: {info['stations']} stations, {info['agents']} agents. Tokens written to {out}")
+
+
+def cmd_verify_tx(a):
+    con, _ = open_db(a)
+    ok, msg = transmit.verify_submissions(con)
+    print(("OK: " if ok else "PROBLEM: ") + msg)
+    sys.exit(0 if ok else 1)
+
+
 def cmd_serve(a):
     import server
     cfg = core.load_config(a.config)
@@ -141,6 +201,11 @@ def main():
     sub.add_parser("list").set_defaults(fn=cmd_list)
     s = sub.add_parser("set-status"); s.add_argument("election"); s.add_argument("status", choices=list(core.STATUSES)); s.set_defaults(fn=cmd_status)
     s = sub.add_parser("backup"); s.add_argument("folder", nargs="?"); s.set_defaults(fn=cmd_backup)
+    s = sub.add_parser("stations"); s.add_argument("election"); s.add_argument("file"); s.set_defaults(fn=cmd_stations)
+    s = sub.add_parser("agents"); s.add_argument("election"); s.add_argument("out"); s.add_argument("--roster"); s.set_defaults(fn=cmd_agents)
+    s = sub.add_parser("rehearse"); s.add_argument("election", nargs="?", default="tx2027"); s.add_argument("--from-election", default="ke2022")
+    s.add_argument("--per-station", type=int, default=400); s.add_argument("--out"); s.set_defaults(fn=cmd_rehearse)
+    sub.add_parser("verify-tx").set_defaults(fn=cmd_verify_tx)
     s = sub.add_parser("serve"); s.add_argument("--host", default="127.0.0.1"); s.add_argument("--port", type=int, default=8080)
     s.add_argument("--verbose", action="store_true"); s.set_defaults(fn=cmd_serve)
     a = p.parse_args()

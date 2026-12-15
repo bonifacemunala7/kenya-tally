@@ -1,5 +1,10 @@
 *.db
 *.db-journal
+*.db-wal
+*.db-shm
 __pycache__/
 *.pyc
 backups/
+uploads/
+*_tokens.csv
+tokens*.csv

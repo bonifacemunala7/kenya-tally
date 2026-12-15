@@ -221,6 +221,29 @@ function setupSearch() {
   hits.addEventListener("click", () => { hits.hidden = true; q.value = ""; });
 }
 
+/* ---------- live transmission progress ----------
+   Shown only for an election that has polling stations. Polls a cheap endpoint every few seconds and
+   re-draws the current page when the server says something changed. */
+let LIVE_VERSION = null, LIVE_ELECTION = null;
+async function pollLive() {
+  const st = parseHash();
+  const box = $("#live");
+  try {
+    if (!st.election) return;
+    const l = await api("live", { election: st.election });
+    if (!l.stations_total) { box.hidden = true; return; }
+    const pct = l.percent || 0, bucket = Math.min(100, Math.round(pct / 5) * 5);
+    box.replaceChildren(h("span", { class: "pulse", "aria-hidden": "true" }), h("b", {}, "Live"),
+      h("span", {}, `${l.reporting.toLocaleString()} of ${l.stations_total.toLocaleString()} polling stations reporting (${pct}%)`),
+      h("span", { class: "meter", role: "img", "aria-label": pct + " percent of stations reporting" }, h("i", { class: "w" + bucket })),
+      l.held ? h("small", {}, `${l.held.toLocaleString()} held for review`) : "");
+    box.hidden = false;
+    const changed = LIVE_ELECTION === st.election && LIVE_VERSION !== null && LIVE_VERSION !== l.version;
+    LIVE_ELECTION = st.election; LIVE_VERSION = l.version;
+    if (changed && $("#hits").hidden) { SUMMARY = []; render(); }
+  } catch (e) { /* offline or the election has no stations: leave the page as it is */ }
+}
+
 /* ---------- boot ---------- */
 async function boot() {
   try {
@@ -238,7 +261,9 @@ async function boot() {
   });
   $("#theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
   setupSearch();
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", () => { LIVE_VERSION = null; render(); pollLive(); });
   render();
+  pollLive();
+  setInterval(() => { if (!document.hidden) pollLive(); }, 8000);
 }
 boot();

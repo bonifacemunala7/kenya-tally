@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Review held results</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo" aria-hidden="true">KE</div><div><h1>Review held results</h1><p><a href="/">Back to results</a></p></div></div>
+</header>
+<main>
+  <section class="card">
+    <h2>Sign in</h2>
+    <p class="sub">Use the admin token. It is kept in this page only and is never stored.</p>
+    <label for="token">Admin token</label><br>
+    <input id="token" type="password" autocomplete="off" class="w-lg"><br>
+    <label for="eid">Election id</label><br>
+    <input id="eid" list="elist" placeholder="ke2027" class="w-md" autocomplete="off">
+    <datalist id="elist"></datalist>
+    <p><button id="load" type="button">Show held results</button></p>
+    <div id="msg" aria-live="polite"></div>
+  </section>
+  <div id="list"></div>
+</main>
+<script src="review.js"></script>
+</body>
+</html>
