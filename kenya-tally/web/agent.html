@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Send station results</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c68e3">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo" aria-hidden="true">KE</div><div><h1>Send station results</h1><p id="who">Polling station agent</p></div></div>
+</header>
+<main>
+  <section class="card" id="login">
+    <h2>Sign in</h2>
+    <p class="sub">Type the code you were given, or open the link you received. It is kept on this phone only.</p>
+    <label for="token">Your code</label><br>
+    <input id="token" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" class="w-lg">
+    <p><button id="signin" type="button">Continue</button></p>
+    <div id="loginmsg" class="errmsg" hidden></div>
+  </section>
+
+  <div id="app" hidden>
+    <div class="banner" id="practice" hidden><b>PRACTICE.</b> These numbers are not real and are not counted in any real tally.</div>
+    <div class="banner" id="outbox" hidden></div>
+    <section class="card">
+      <h2 id="sname"></h2>
+      <p class="sub" id="sinfo"></p>
+      <div id="last"></div>
+    </section>
+    <div id="races"></div>
+    <section class="card" id="photobox">
+      <h2>Photo of the signed Form 34A</h2>
+      <p class="sub">Lay the form flat, in good light, and make sure the numbers and signatures can be read.</p>
+      <input id="photo" type="file" accept="image/*" capture="environment">
+      <p id="photomsg" class="sub"></p>
+    </section>
+    <section class="card" id="smscard"></section>
+    <section class="card">
+      <div id="check" class="sub"></div>
+      <p>
+        <button id="send" type="button">Check and send</button>
+        <button id="confirm" type="button" hidden>Yes, send these numbers</button>
+        <button id="back" type="button" hidden>Go back</button>
+      </p>
+      <div id="sendmsg" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+<script src="brand.js"></script>
+<script src="agent.js"></script>
+</body>
+</html>

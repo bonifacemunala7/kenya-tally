@@ -98,3 +98,70 @@ CREATE TABLE IF NOT EXISTS import_log(
   sha256 TEXT NOT NULL, rows INTEGER NOT NULL,
   prev_hash TEXT NOT NULL, hash TEXT NOT NULL
 );
+
+-- ---- Live transmission (v3) -------------------------------------------------------------------------------
+-- An agent is a person (or device) allowed to report ONE polling station. Only the hash of their token is kept.
+CREATE TABLE IF NOT EXISTS agents(
+  id INTEGER PRIMARY KEY,
+  election_id TEXT NOT NULL, station_id INTEGER NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  name TEXT, phone TEXT,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_agents_station ON agents(station_id);
+
+-- Everything an agent ever sent, append-only and hash-chained. Only `status`, which moves
+-- held -> accepted/rejected and accepted -> superseded, ever changes; each change is also written to tx_events.
+CREATE TABLE IF NOT EXISTS submissions(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  election_id TEXT NOT NULL, station_id INTEGER NOT NULL, county_id INTEGER NOT NULL, agent_id INTEGER NOT NULL,
+  idem TEXT NOT NULL,                       -- sent by the agent's phone; a resend with the same key is not counted twice
+  received_at TEXT NOT NULL,
+  payload TEXT NOT NULL, payload_hash TEXT NOT NULL,
+  photo_sha256 TEXT, photo_path TEXT,
+  status TEXT NOT NULL CHECK(status IN ('accepted','held','rejected','superseded')),
+  reasons TEXT NOT NULL DEFAULT '[]',
+  prev_hash TEXT NOT NULL, hash TEXT NOT NULL,
+  UNIQUE(agent_id, idem)
+);
+CREATE INDEX IF NOT EXISTS ix_sub_station ON submissions(station_id, status);
+CREATE INDEX IF NOT EXISTS ix_sub_status  ON submissions(election_id, status, county_id);
+
+CREATE TABLE IF NOT EXISTS tx_events(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL, election_id TEXT NOT NULL, submission_id INTEGER, station_id INTEGER,
+  event TEXT NOT NULL, actor TEXT, note TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_events_election ON tx_events(election_id, id);
+
+-- ---------------------------------------------------------------- party / parallel-tally additions (schema v4)
+-- Close races: a submission from these stations is held until a second agent sends the same numbers or a reviewer approves.
+CREATE TABLE IF NOT EXISTS watch_stations(
+  election_id TEXT NOT NULL, station_id INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT '', added_at TEXT NOT NULL,
+  PRIMARY KEY(election_id, station_id)
+);
+
+-- The official Form 34A figures as typed or imported from the IEBC's published forms, kept apart from our own tally
+-- so the two can be compared. One row per station per seat.
+CREATE TABLE IF NOT EXISTS official_forms(
+  election_id TEXT NOT NULL, station_id INTEGER NOT NULL, race TEXT NOT NULL,
+  payload TEXT NOT NULL,                    -- {"votes": {"<candidate id>": n}, "rejected": n}
+  source TEXT NOT NULL, imported_at TEXT NOT NULL,
+  PRIMARY KEY(election_id, station_id, race)
+);
+
+-- People who may look at a private (party) tally. role 'viewer' = whole tally; 'coordinator' = command-centre views
+-- inside scope_path only. Only a hash of the token is stored.
+CREATE TABLE IF NOT EXISTS viewers(
+  id INTEGER PRIMARY KEY, election_id TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('viewer','coordinator')),
+  scope_path TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+);
+
+-- Every text message received and the reply sent, so SMS entries (which have no photo) can be audited.
+CREATE TABLE IF NOT EXISTS sms_log(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, phone TEXT NOT NULL, agent_id INTEGER, election_id TEXT,
+  body TEXT NOT NULL, outcome TEXT NOT NULL, reply TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_agents_phone ON agents(phone);

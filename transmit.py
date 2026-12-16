@@ -110,6 +110,16 @@ def simulate_stations(con, election, per_station=400):
 
 
 # --------------------------------------------------------------------------- agents
+def norm_phone(p):
+    """Digits only, Kenyan style: 0712 345 678, +254712345678 and 254712345678 all become 254712345678. '' if not a phone."""
+    d = "".join(ch for ch in str(p or "") if ch.isdigit())
+    if len(d) == 10 and d[0] == "0":
+        d = "254" + d[1:]
+    elif len(d) == 9 and d[0] in "71":
+        d = "254" + d
+    return d if 11 <= len(d) <= 15 else ""
+
+
 def issue_agents(con, election, roster=None):
     """Create agents and return [(station_code, station_name, agent_name, token)]. The token is shown ONCE here
     and only its hash is stored. roster: optional dicts station_code, name, phone; with no roster every station
@@ -123,7 +133,10 @@ def issue_agents(con, election, roster=None):
             st = by_code.get((r.get("station_code") or "").strip())
             if not st:
                 raise core.DataError(f"line {r.get('_line', n)}: no station with code '{r.get('station_code')}'")
-            todo.append((st, (r.get("name") or "").strip(), (r.get("phone") or "").strip()))
+            raw = (r.get("phone") or "").strip()
+            if raw and not norm_phone(raw):
+                raise core.DataError(f"line {r.get('_line', n)}: '{raw}' is not a phone number")
+            todo.append((st, (r.get("name") or "").strip(), norm_phone(raw)))
     else:
         todo = [(s, "", "") for s in con.execute(
             """SELECT s.id, s.code, s.name FROM regions s WHERE s.election_id=? AND s.level='station'
@@ -202,8 +215,10 @@ def form(con, agent):
     anc = {a["level"]: a["name"] for a in core.ancestors_of(con, {"path": agent["spath"]})}
     last = con.execute("SELECT id, status, reasons, received_at, payload FROM submissions WHERE agent_id=? ORDER BY id DESC LIMIT 1",
                        (agent["id"],)).fetchone()
+    kind = con.execute("SELECT kind FROM elections WHERE id=?", (agent["election_id"],)).fetchone()
     return {
         "election": agent["election_id"],
+        "kind": kind["kind"] if kind else "",
         "station": {"code": agent["scode"], "name": agent["sname"], "registered": agent["sreg"], "ward": anc.get("ward"),
                     "constituency": anc.get("constituency"), "county": anc.get("county")},
         "agent": agent["agent_name"],
@@ -384,6 +399,11 @@ def submit(con, agent, body, photo=None):
     if current and current["payload_hash"] != phash:
         reasons.append({"code": "changed_after_accept", "hold": True,
                         "text": "different numbers from the ones already counted for this station"})
+    if con.execute("SELECT 1 FROM watch_stations WHERE election_id=? AND station_id=?", (election, station)).fetchone():
+        reasons.append({"code": "critical_station", "hold": True,
+                        "text": "close-contest station: needs a second agent with the same numbers, or a reviewer"})
+    if body.get("via") == "sms":
+        reasons.append({"code": "sms", "hold": False, "text": "sent by text message (identified by phone number only)"})
     if photo is None:
         reasons.append({"code": "no_photo", "hold": False, "text": "no photo of the signed form was attached"})
 
@@ -445,15 +465,21 @@ def held(con, election, limit=100):
     return out
 
 
-def review(con, sub_id, decision, actor="reviewer", note=""):
+def review(con, sub_id, decision, actor="reviewer", note="", photo_checked=None):
+    """photo_checked: None = not asked (library use); True/False = what the reviewer ticked. Approving an entry that
+    has a photo requires True: the reviewer must have looked at the photo and confirmed the numbers match it."""
     if decision not in ("approve", "reject"):
         raise core.DataError("decision must be approve or reject")
-    s = con.execute("""SELECT s.id, s.election_id, s.station_id, s.payload, s.payload_hash, s.status, r.registered
+    s = con.execute("""SELECT s.id, s.election_id, s.station_id, s.payload, s.payload_hash, s.status, s.photo_path, r.registered
         FROM submissions s JOIN regions r ON r.id=s.station_id WHERE s.id=?""", (sub_id,)).fetchone()
     if not s:
         raise core.DataError("unknown submission")
     if s["status"] != "held":
         raise core.DataError(f"this submission is already {s['status']}")
+    if decision == "approve" and s["photo_path"] and photo_checked is False:
+        raise core.DataError("look at the photo and tick 'the numbers match the photo' before approving")
+    if decision == "approve" and photo_checked:
+        note = ("numbers checked against the photo. " + note).strip()
     try:
         if decision == "approve":
             _accept(con, s["election_id"], s["station_id"], s["registered"], s["id"], s["payload_hash"],

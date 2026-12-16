@@ -26,9 +26,10 @@ function card(s) {
   const note = el("input", { class: "w-lg", placeholder: "Note (optional)", "aria-label": "Note" });
   const out = el("div", { class: "sub", "aria-live": "polite" });
   const holder = el("div", {});
+  const checked = el("input", { type: "checkbox", id: "chk" + s.id });
   const decide = async decision => {
     const res = await fetch("/api/admin/review", { method: "POST", headers: { ...auth(), "Content-Type": "application/json" },
-      body: JSON.stringify({ id: s.id, decision, note: note.value }) });
+      body: JSON.stringify({ id: s.id, decision, note: note.value, reviewer: $("#who").value, photo_checked: checked.checked }) });
     const d = await res.json();
     if (!res.ok) { out.textContent = d.error || "Failed"; return; }
     c.replaceChildren(el("p", { class: "okmsg" }, `${s.station}: ${d.status}.`));
@@ -44,7 +45,9 @@ function card(s) {
     el("ul", { class: "flags" }, ...s.reasons.map(r => el("li", {}, r))),
     ...s.results.map(r => el("p", { class: "sub" }, el("b", {}, r.race + ": "), r.candidates.map(x => `${x.name} ${fmt(x.votes)}`).join(", "), `, rejected ${fmt(r.rejected)}`)),
     s.has_photo ? el("p", {}, el("button", { type: "button", onclick: null, id: "ph" + s.id }, "Show photo")) : el("p", { class: "sub" }, "No photo was attached."),
-    holder, note,
+    holder,
+    s.has_photo ? el("p", {}, checked, el("label", { for: "chk" + s.id }, " I looked at the photo and the numbers above match it")) : null,
+    note,
     el("p", {}, el("button", { type: "button", id: "ok" + s.id }, "Approve and count"), " ", el("button", { type: "button", id: "no" + s.id }, "Reject")), out);
   c.querySelector("#ok" + s.id).addEventListener("click", () => decide("approve"));
   c.querySelector("#no" + s.id).addEventListener("click", () => decide("reject"));

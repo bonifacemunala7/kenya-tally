@@ -33,7 +33,7 @@ class TestData2022(Base):
     def test_winner_only_views(self):
         v = core.view(self.con, "ke2022", "senator")
         self.assertEqual(v["total_contests"], 47)
-        self.assertTrue(all(c["has_data"] and c["coverage"] == "winner_only" and c["leader"]["votes"] == 0 for c in v["contests"]))
+        self.assertTrue(all(c["has_data"] and c["coverage"] == "winner_only" and c["leader"]["votes"] > 0 for c in v["contests"]))
         nairobi = core.Index(self.con, "ke2022").find("county", "047")
         g = core.view(self.con, "ke2022", "governor", nairobi)
         self.assertTrue(g["has_data"])
@@ -41,16 +41,25 @@ class TestData2022(Base):
         self.assertEqual(g["coverage"], "winner_only")
         mp = core.view(self.con, "ke2022", "mp", nairobi)
         self.assertEqual(mp["total_contests"], 17)
-        self.assertEqual(core.view(self.con, "ke2022", "mca", nairobi)["contests"][0]["coverage"], "no_data")
+        m = core.view(self.con, "ke2022", "mca", nairobi)["contests"][0]
+        self.assertEqual((m["has_data"], m["coverage"]), (True, "winner_only"))      # MCAs are winner-only too
 
-    def test_held_back_seats_are_empty_not_guessed(self):
+    def test_every_seat_loaded_with_gazette_votes(self):
         idx = core.Index(self.con, "ke2022")
-        for code in ("023", "024", "044"):                    # Turkana, West Pokot, Migori governors
-            self.assertFalse(core.view(self.con, "ke2022", "governor", idx.find("county", code))["has_data"])
+        for race, n in (("governor", 47), ("senator", 47), ("woman_rep", 47), ("mp", 290)):
+            v = core.view(self.con, "ke2022", race)
+            self.assertEqual(v["total_contests"], n, race)
+            self.assertTrue(all(c["has_data"] and c["leader"] for c in v["contests"]), race)     # first page
+        for code, name, votes in (("023", "Napotikan", 66631), ("024", "Kitalei", 86476), ("044", "Mbogo", 175226)):
+            c = core.view(self.con, "ke2022", "governor", idx.find("county", code))["candidates"][0]
+            self.assertIn(name, c["name"])
+            self.assertEqual(c["votes"], votes)
+        kericho = core.view(self.con, "ke2022", "woman_rep", idx.find("county", "035"))
+        self.assertTrue(kericho["has_data"])
+        self.assertFalse(kericho["candidates"][0]["votes"])          # elected unopposed: no count
         with open(os.path.join(core.HERE, "data", "2022", "review_needed.csv"), encoding="utf-8") as f:
             text = f.read()
-        for place in ("Turkana", "West Pokot", "Migori", "Webuye West", "Busia"):
-            self.assertIn(place, text)
+        self.assertIn("Mandera", text)                               # identical governor/senator counts are flagged, not hidden
 
     def test_no_party_orphans(self):
         parties = {r[0] for r in self.con.execute("SELECT abbr FROM parties WHERE election_id='ke2022'")}

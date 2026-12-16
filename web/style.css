@@ -120,3 +120,10 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 6px; font-size: .
 .live .w90 { width: 90% } .live .w95 { width: 95% } .live .w100 { width: 100% }
 @keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .25 } }
 @media (prefers-reduced-motion: reduce) { .live .pulse { animation: none; } }
+
+/* party branding */
+.partybar { background: var(--accent); color: #fff; text-align: center; font-size: .85rem; font-weight: 600; padding: 6px 12px; letter-spacing: .02em; }
+.logo.hasimg { background: transparent; padding: 0; width: auto; min-width: 0; height: auto; }
+.logoimg { height: 56px; width: auto; max-width: 90px; object-fit: contain; display: block; }
+.scroll { overflow-x: auto; }
+.scroll th, .scroll td { white-space: nowrap; padding-right: 14px; }

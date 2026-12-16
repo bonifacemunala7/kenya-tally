@@ -16,6 +16,14 @@
   python manage.py serve [--port 8080] [--host 127.0.0.1]
       set KT_ADMIN_TOKEN=<long secret> before serve to enable the upload page at /admin.html
 
+Party (parallel tally) tools:
+  python manage.py --config config.lmm.json serve      party branding; KT_PARTY="Party name" KT_PARTY_CODE=<abbr> makes it private
+  python manage.py viewer ke2027 "Jane Wanjiru" [--role coordinator --scope <county/constituency/ward code>]   a staff login, shown once
+  python manage.py watch ke2027 <place code> [--reason "..."] [--remove]   close-contest stations: need a second agent or a reviewer
+  python manage.py official ke2027 forms.csv --source "IEBC Form 34A"     import official figures to compare against
+  python manage.py dispute ke2027 <place code> pack.zip                   evidence pack for a county, constituency or ward
+  python manage.py wipe-personal ke2027 --yes                             erase agents' names and phone numbers after the election
+
 The database file is kenya_tally.db (override with --db or the KT_DB environment variable).
 """
 import argparse
@@ -180,10 +188,66 @@ def cmd_serve(a):
     srv = server.make_server(path, cfg, a.host, a.port, verbose=a.verbose)
     print(f"Serving on http://{a.host}:{a.port}  (database {path}).  Ctrl+C to stop.")
     print("Admin upload page: " + ("ON at /admin.html" if srv.admin_token else "off (set KT_ADMIN_TOKEN to enable)"))
+    print("Private party tally: " + (f"ON for {srv.party} (sign-in required; party code '{srv.party_code or 'NOT SET'}')" if srv.party else "off (public)"))
+    print("Text messages: " + ("ON at /api/sms" if srv.sms_secret else "off (set KT_SMS_SECRET to enable)"))
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         print("\nstopped")
+
+
+def _photo_dir(path):
+    return os.environ.get("KT_PHOTO_DIR") or os.path.join(os.path.dirname(os.path.abspath(path)), "uploads")
+
+
+def cmd_viewer(a):
+    import party
+    con, _ = open_db(a)
+    try:
+        tok = party.issue_viewer(con, a.election, a.name, a.role, a.scope)
+    except core.DataError as e:
+        sys.exit(str(e))
+    print(f"Access code for {a.name} ({a.role}{', ' + a.scope if a.scope else ''}): {tok}\nShown once; only a hash is stored. "
+          f"Send it privately. It opens / (viewer) or /command.html.")
+
+
+def cmd_watch(a):
+    import party
+    con, _ = open_db(a)
+    try:
+        reg, n = (party.unwatch_region if a.remove else party.watch_region)(*([con, a.election, a.place] + ([] if a.remove else [a.reason])))
+    except core.DataError as e:
+        sys.exit(str(e))
+    print(f"{'removed' if a.remove else 'marked'} {n} stations under {reg['name']} ({reg['level']})")
+
+
+def cmd_official(a):
+    import party
+    con, _ = open_db(a)
+    try:
+        n = party.import_official(con, a.election, core.read_csv(a.file, ["station_code", "race", "candidate", "votes"]), a.source)
+    except core.DataError as e:
+        sys.exit("Import failed, nothing was changed: " + str(e))
+    print(f"stored {n} official station forms from {a.file}")
+
+
+def cmd_dispute(a):
+    import party
+    con, path = open_db(a)
+    try:
+        info = party.dispute_pack(con, a.election, a.place, a.out, _photo_dir(path))
+    except core.DataError as e:
+        sys.exit(str(e))
+    print(f"wrote {a.out}: {info['submissions']} submissions, {info['photos']} photos, integrity check {'passed' if info['chain_ok'] else 'FAILED'}")
+
+
+def cmd_wipe(a):
+    import party
+    if not a.yes:
+        sys.exit("This erases every agent's name and phone number for this election and cannot be undone. Run again with --yes.")
+    con, _ = open_db(a)
+    ag, sm = party.wipe_personal(con, a.election)
+    print(f"erased details of {ag} agents and {sm} text-message log entries")
 
 
 def main():
@@ -206,6 +270,13 @@ def main():
     s = sub.add_parser("rehearse"); s.add_argument("election", nargs="?", default="tx2027"); s.add_argument("--from-election", default="ke2022")
     s.add_argument("--per-station", type=int, default=400); s.add_argument("--out"); s.set_defaults(fn=cmd_rehearse)
     sub.add_parser("verify-tx").set_defaults(fn=cmd_verify_tx)
+    s = sub.add_parser("viewer"); s.add_argument("election"); s.add_argument("name"); s.add_argument("--role", default="viewer", choices=["viewer", "coordinator"])
+    s.add_argument("--scope"); s.set_defaults(fn=cmd_viewer)
+    s = sub.add_parser("watch"); s.add_argument("election"); s.add_argument("place"); s.add_argument("--reason", default="close contest")
+    s.add_argument("--remove", action="store_true"); s.set_defaults(fn=cmd_watch)
+    s = sub.add_parser("official"); s.add_argument("election"); s.add_argument("file"); s.add_argument("--source", required=True); s.set_defaults(fn=cmd_official)
+    s = sub.add_parser("dispute"); s.add_argument("election"); s.add_argument("place"); s.add_argument("out"); s.set_defaults(fn=cmd_dispute)
+    s = sub.add_parser("wipe-personal"); s.add_argument("election"); s.add_argument("--yes", action="store_true"); s.set_defaults(fn=cmd_wipe)
     s = sub.add_parser("serve"); s.add_argument("--host", default="127.0.0.1"); s.add_argument("--port", type=int, default=8080)
     s.add_argument("--verbose", action="store_true"); s.set_defaults(fn=cmd_serve)
     a = p.parse_args()

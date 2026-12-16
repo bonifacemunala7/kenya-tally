@@ -4,5 +4,5 @@
   "year": 2022,
   "kind": "official",
   "status": "archived",
-  "note": "Partly complete. Geography is complete (47 counties, 290 constituencies, 1,450 wards with registered voters, IEBC). President: all 47 county results. Governor, Senator, Woman Rep and MP: declared winners only, with no vote counts, and a handful of seats held back for review. MCA winners are not loaded. See data/2022/DATA_NOTES.md."
+  "note": "Geography is complete (47 counties, 290 constituencies, 1,450 wards with registered voters, IEBC). President: all 47 county results. Governor, Senator, Woman Rep and MP: every seat, with the winner and the winner's votes only (runners-up are not loaded). MCA: winners and their votes for most wards, from a secondary copy of the Gazette; the rest are held back. See data/2022/DATA_NOTES.md."
 }

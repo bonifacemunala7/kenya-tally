@@ -31,7 +31,7 @@ def connect(path):
     return con
 
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def init_db(con):
@@ -45,7 +45,8 @@ def init_db(con):
 def migrate(con):
     """Bring a database built by an older version up to date without losing data.
     v1 -> v2: results.votes became nullable (declared winners whose vote count is not loaded).
-    v2 -> v3: live transmission tables (agents, submissions, tx_events); created by schema.sql, nothing to convert."""
+    v2 -> v3: live transmission tables (agents, submissions, tx_events); created by schema.sql, nothing to convert.
+    v3 -> v4: party tables (watch_stations, official_forms, viewers, sms_log); created by schema.sql, nothing to convert."""
     info = {r["name"]: r for r in con.execute("PRAGMA table_info(results)")}
     if info and info["votes"]["notnull"]:
         con.executescript("""

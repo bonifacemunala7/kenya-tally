@@ -4,7 +4,7 @@
      so a dropped connection can neither lose it nor count it twice;
    - sums are checked as the agent types, so mistakes are caught at the station, not at the control room. */
 const $ = s => document.querySelector(s);
-const KEY = "kt_agent_token", OUT = "kt_agent_outbox";
+const KEY = "kt_agent_token", OUT = "kt_agent_outbox", FKEY = "kt_agent_form";
 let FORM = null, TOKEN = "", PHOTO = null, PENDING = null;
 
 function el(tag, attrs, ...kids) {
@@ -35,10 +35,15 @@ async function start(token) {
   $("#loginmsg").hidden = true;
   try {
     FORM = await call("/api/agent/form");
+    store.set(FKEY, JSON.stringify(FORM));
   } catch (e) {
-    if (e.status === 401) { store.del(KEY); $("#login").hidden = false; $("#app").hidden = true; $("#loginmsg").textContent = "That code is not recognised. Check it and try again."; $("#loginmsg").hidden = false; }
-    else { $("#loginmsg").textContent = "No network yet. " + e.message; $("#loginmsg").hidden = false; }
-    return;
+    if (e.status === 401) { store.del(KEY); store.del(FKEY); $("#login").hidden = false; $("#app").hidden = true; $("#loginmsg").textContent = "That code is not recognised. Check it and try again."; $("#loginmsg").hidden = false; return; }
+    let cached = null;
+    try { cached = JSON.parse(store.get(FKEY) || "null"); } catch (x) { /* ignore */ }
+    if (!cached || !store.get(KEY)) { $("#loginmsg").textContent = "No network yet. " + e.message; $("#loginmsg").hidden = false; return; }
+    FORM = cached;                                              // no signal: the form saved on this phone still works
+    $("#outbox").hidden = false;
+    $("#outbox").textContent = "No network right now. You can still fill in the form: it is saved on this phone and sent when the signal returns.";
   }
   store.set(KEY, TOKEN);
   $("#login").hidden = true; $("#app").hidden = false;
@@ -64,6 +69,15 @@ function draw() {
     el("div", { class: "sub", id: `sum-${r.code}` }))));
   document.querySelectorAll(".numin").forEach(i => i.addEventListener("input", sums));
   sums();
+  $("#practice").hidden = FORM.kind !== "simulation";
+  const sm = FORM.sms;
+  $("#smscard").replaceChildren(el("details", {}, el("summary", {}, "No data signal? Send by text message"),
+    sm && sm.enabled
+      ? el("div", {}, el("p", { class: "sub" }, `Text this to ${sm.number || "the number your coordinator gave you"} from the phone registered for this station. Votes go in ballot order, then the rejected ballots last:`),
+          el("p", {}, el("code", {}, sm.example)), el("p", { class: "sub" }, "Ballot order:"),
+          el("ul", {}, ...sm.order.map(o => el("li", {}, o))))
+      : el("p", { class: "sub" }, "Text entry is not switched on for this tally. Ask your coordinator."),
+    el("p", { class: "sub" }, "Always check the reply you get back. If you have no reply, call your coordinator.")));
 }
 
 function statusNote(status, reasons, when) {
@@ -147,7 +161,7 @@ async function flushOutbox() {
     const out = await call("/api/agent/submit", { method: "POST", body: JSON.stringify(entry) });
     store.del(OUT); PENDING = null; $("#outbox").hidden = true;
     msg.replaceChildren(statusNote(out.status, out.reasons, out.duplicate ? "(already received)" : ""));
-    FORM = await call("/api/agent/form"); draw();
+    try { FORM = await call("/api/agent/form"); store.set(FKEY, JSON.stringify(FORM)); draw(); } catch (x) { /* sent; the refresh can wait */ }
   } catch (e) {
     if (e.status && e.status < 500 && e.status !== 429) {        // refused for a reason the agent can fix: do not keep resending it
       store.del(OUT); PENDING = null; $("#outbox").hidden = true;
@@ -171,3 +185,6 @@ $("#token").addEventListener("keydown", e => { if (e.key === "Enter") start($("#
   const saved = store.get(KEY);
   if (saved) start(saved);
 })();
+
+/* ---------- work offline: the page itself is kept on the phone ---------- */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* needs https (or localhost) */ });

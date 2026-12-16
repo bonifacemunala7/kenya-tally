@@ -9,8 +9,20 @@
   python manage.py list                   elections and how much of each seat is loaded
   python manage.py set-status ke2027 live|declared|archived|rehearsal
   python manage.py backup [folder]        consistent copy of the database (safe while serving)
+  python manage.py stations ke2027 stations.csv     load polling stations (station_code, station_name, ward_code, registered)
+  python manage.py agents ke2027 tokens.csv [--roster roster.csv]   create one login token per station; writes them ONCE
+  python manage.py rehearse [tx2027]      simulated election with ~55,000 stations and agents, for testing transmission
+  python manage.py verify-tx              check the hash chain over every submission ever received
   python manage.py serve [--port 8080] [--host 127.0.0.1]
       set KT_ADMIN_TOKEN=<long secret> before serve to enable the upload page at /admin.html
+
+Party (parallel tally) tools:
+  python manage.py --config config.lmm.json serve      party branding; KT_PARTY="Party name" KT_PARTY_CODE=<abbr> makes it private
+  python manage.py viewer ke2027 "Jane Wanjiru" [--role coordinator --scope <county/constituency/ward code>]   a staff login, shown once
+  python manage.py watch ke2027 <place code> [--reason "..."] [--remove]   close-contest stations: need a second agent or a reviewer
+  python manage.py official ke2027 forms.csv --source "IEBC Form 34A"     import official figures to compare against
+  python manage.py dispute ke2027 <place code> pack.zip                   evidence pack for a county, constituency or ward
+  python manage.py wipe-personal ke2027 --yes                             erase agents' names and phone numbers after the election
 
 The database file is kenya_tally.db (override with --db or the KT_DB environment variable).
 """
@@ -20,6 +32,7 @@ import sys
 
 import core
 import demo
+import transmit
 
 HERE = core.HERE
 
@@ -34,8 +47,9 @@ def open_db(a):
 def cmd_build(a):
     cfg = core.load_config(a.config)
     path = a.db or os.environ.get("KT_DB") or os.path.join(HERE, "kenya_tally.db")
-    if os.path.exists(path):
-        os.remove(path)
+    for p in (path, path + "-wal", path + "-shm"):
+        if os.path.exists(p):
+            os.remove(p)
     con, path = open_db(a)
     eid, summ = core.load_dir(con, os.path.join(HERE, "data", "2022"), cfg)
     print(f"loaded {eid}: " + ", ".join(f"{k} {v}" for k, v in summ.items()))
@@ -113,6 +127,60 @@ def cmd_backup(a):
     print("backup written:", core.backup(path, a.folder))
 
 
+def cmd_stations(a):
+    con, _ = open_db(a)
+    try:
+        n, diff = transmit.import_stations_file(con, a.election, a.file)
+    except core.DataError as e:
+        sys.exit(f"Import failed, nothing was changed: {e}")
+    print(f"loaded {n} polling stations into {a.election}")
+    if diff:
+        print(f"note: in {len(diff)} wards the stations' registered voters do not add up to the ward figure, e.g. "
+              f"{diff[0]['name']}: ward {diff[0]['ward_reg']:,} vs stations {diff[0]['stations_reg']:,}")
+
+
+def _write_tokens(path, tokens):
+    import csv
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["station_code", "station_name", "agent_name", "token"])
+        w.writerows(tokens)
+    os.chmod(path, 0o600)
+
+
+def cmd_agents(a):
+    con, _ = open_db(a)
+    roster = None
+    if a.roster:
+        roster = core.read_csv(a.roster, ["station_code"])
+    try:
+        tokens = transmit.issue_agents(con, a.election, roster)
+    except core.DataError as e:
+        sys.exit(str(e))
+    _write_tokens(a.out, tokens)
+    print(f"created {len(tokens)} agent tokens in {a.out}. Hand each token only to its own agent; the database keeps "
+          f"only a hash, so this file is the only copy. Delete it once the tokens are distributed.")
+
+
+def cmd_rehearse(a):
+    cfg = core.load_config(a.config)
+    con, path = open_db(a)
+    try:
+        info, tokens = transmit.rehearsal(con, cfg, a.election, a.from_election, a.per_station)
+    except core.DataError as e:
+        sys.exit(str(e))
+    out = a.out or os.path.join(HERE, a.election + "_tokens.csv")
+    _write_tokens(out, tokens)
+    print(f"{info['election']}: {info['stations']} stations, {info['agents']} agents. Tokens written to {out}")
+
+
+def cmd_verify_tx(a):
+    con, _ = open_db(a)
+    ok, msg = transmit.verify_submissions(con)
+    print(("OK: " if ok else "PROBLEM: ") + msg)
+    sys.exit(0 if ok else 1)
+
+
 def cmd_serve(a):
     import server
     cfg = core.load_config(a.config)
@@ -120,10 +188,66 @@ def cmd_serve(a):
     srv = server.make_server(path, cfg, a.host, a.port, verbose=a.verbose)
     print(f"Serving on http://{a.host}:{a.port}  (database {path}).  Ctrl+C to stop.")
     print("Admin upload page: " + ("ON at /admin.html" if srv.admin_token else "off (set KT_ADMIN_TOKEN to enable)"))
+    print("Private party tally: " + (f"ON for {srv.party} (sign-in required; party code '{srv.party_code or 'NOT SET'}')" if srv.party else "off (public)"))
+    print("Text messages: " + ("ON at /api/sms" if srv.sms_secret else "off (set KT_SMS_SECRET to enable)"))
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         print("\nstopped")
+
+
+def _photo_dir(path):
+    return os.environ.get("KT_PHOTO_DIR") or os.path.join(os.path.dirname(os.path.abspath(path)), "uploads")
+
+
+def cmd_viewer(a):
+    import party
+    con, _ = open_db(a)
+    try:
+        tok = party.issue_viewer(con, a.election, a.name, a.role, a.scope)
+    except core.DataError as e:
+        sys.exit(str(e))
+    print(f"Access code for {a.name} ({a.role}{', ' + a.scope if a.scope else ''}): {tok}\nShown once; only a hash is stored. "
+          f"Send it privately. It opens / (viewer) or /command.html.")
+
+
+def cmd_watch(a):
+    import party
+    con, _ = open_db(a)
+    try:
+        reg, n = (party.unwatch_region if a.remove else party.watch_region)(*([con, a.election, a.place] + ([] if a.remove else [a.reason])))
+    except core.DataError as e:
+        sys.exit(str(e))
+    print(f"{'removed' if a.remove else 'marked'} {n} stations under {reg['name']} ({reg['level']})")
+
+
+def cmd_official(a):
+    import party
+    con, _ = open_db(a)
+    try:
+        n = party.import_official(con, a.election, core.read_csv(a.file, ["station_code", "race", "candidate", "votes"]), a.source)
+    except core.DataError as e:
+        sys.exit("Import failed, nothing was changed: " + str(e))
+    print(f"stored {n} official station forms from {a.file}")
+
+
+def cmd_dispute(a):
+    import party
+    con, path = open_db(a)
+    try:
+        info = party.dispute_pack(con, a.election, a.place, a.out, _photo_dir(path))
+    except core.DataError as e:
+        sys.exit(str(e))
+    print(f"wrote {a.out}: {info['submissions']} submissions, {info['photos']} photos, integrity check {'passed' if info['chain_ok'] else 'FAILED'}")
+
+
+def cmd_wipe(a):
+    import party
+    if not a.yes:
+        sys.exit("This erases every agent's name and phone number for this election and cannot be undone. Run again with --yes.")
+    con, _ = open_db(a)
+    ag, sm = party.wipe_personal(con, a.election)
+    print(f"erased details of {ag} agents and {sm} text-message log entries")
 
 
 def main():
@@ -141,6 +265,18 @@ def main():
     sub.add_parser("list").set_defaults(fn=cmd_list)
     s = sub.add_parser("set-status"); s.add_argument("election"); s.add_argument("status", choices=list(core.STATUSES)); s.set_defaults(fn=cmd_status)
     s = sub.add_parser("backup"); s.add_argument("folder", nargs="?"); s.set_defaults(fn=cmd_backup)
+    s = sub.add_parser("stations"); s.add_argument("election"); s.add_argument("file"); s.set_defaults(fn=cmd_stations)
+    s = sub.add_parser("agents"); s.add_argument("election"); s.add_argument("out"); s.add_argument("--roster"); s.set_defaults(fn=cmd_agents)
+    s = sub.add_parser("rehearse"); s.add_argument("election", nargs="?", default="tx2027"); s.add_argument("--from-election", default="ke2022")
+    s.add_argument("--per-station", type=int, default=400); s.add_argument("--out"); s.set_defaults(fn=cmd_rehearse)
+    sub.add_parser("verify-tx").set_defaults(fn=cmd_verify_tx)
+    s = sub.add_parser("viewer"); s.add_argument("election"); s.add_argument("name"); s.add_argument("--role", default="viewer", choices=["viewer", "coordinator"])
+    s.add_argument("--scope"); s.set_defaults(fn=cmd_viewer)
+    s = sub.add_parser("watch"); s.add_argument("election"); s.add_argument("place"); s.add_argument("--reason", default="close contest")
+    s.add_argument("--remove", action="store_true"); s.set_defaults(fn=cmd_watch)
+    s = sub.add_parser("official"); s.add_argument("election"); s.add_argument("file"); s.add_argument("--source", required=True); s.set_defaults(fn=cmd_official)
+    s = sub.add_parser("dispute"); s.add_argument("election"); s.add_argument("place"); s.add_argument("out"); s.set_defaults(fn=cmd_dispute)
+    s = sub.add_parser("wipe-personal"); s.add_argument("election"); s.add_argument("--yes", action="store_true"); s.set_defaults(fn=cmd_wipe)
     s = sub.add_parser("serve"); s.add_argument("--host", default="127.0.0.1"); s.add_argument("--port", type=int, default=8080)
     s.add_argument("--verbose", action="store_true"); s.set_defaults(fn=cmd_serve)
     a = p.parse_args()

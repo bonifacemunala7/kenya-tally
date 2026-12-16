@@ -23,9 +23,10 @@ let CFG, ELECTIONS = [], SUMMARY = [], seq = 0;
 
 async function api(path, params) {
   const qs = new URLSearchParams(params || {}).toString();
-  const res = await fetch("/api/" + path + (qs ? "?" + qs : ""));
+  let tok = ""; try { tok = sessionStorage.getItem("kt_view") || ""; } catch (e) { /* storage blocked: ask each visit */ }
+  const res = await fetch("/api/" + path + (qs ? "?" + qs : ""), tok ? { headers: { "Authorization": "Bearer " + tok } } : undefined);
   const body = await res.json();
-  if (!res.ok) throw new Error(body.error || "Request failed");
+  if (!res.ok) { const err = new Error(body.error || "Request failed"); err.status = res.status; throw err; }
   return body;
 }
 
@@ -42,7 +43,7 @@ function applyBranding() {
   document.title = CFG.app.title;
   $("#title").textContent = CFG.app.title;
   $("#subtitle").textContent = CFG.app.subtitle || "";
-  $("#logo").textContent = CFG.app.logo_text || "";
+  if (!CFG.app.logo_image) $("#logo").textContent = CFG.app.logo_text || "";   // brand.js draws a logo image if one is set
   $("#footer").textContent = CFG.app.footer || "";
   const root = document.documentElement.style;
   if (CFG.theme.accent) root.setProperty("--accent", CFG.theme.accent);
@@ -244,12 +245,26 @@ async function pollLive() {
   } catch (e) { /* offline or the election has no stations: leave the page as it is */ }
 }
 
+/* ---------- private (party) tally: ask for the access code ---------- */
+function askAccess(problem) {
+  const inp = h("input", { id: "access", type: "password", autocomplete: "off", autocapitalize: "none", autocorrect: "off", spellcheck: "false", class: "w-lg" });
+  const go = h("button", { type: "button" }, "Open");
+  const go2 = () => { try { sessionStorage.setItem("kt_view", inp.value.trim()); } catch (e) { /* ignore */ } boot(); };
+  go.addEventListener("click", go2);
+  inp.addEventListener("keydown", ev => { if (ev.key === "Enter") go2(); });
+  $("#content").replaceChildren(h("section", { class: "card" }, h("h2", {}, "Private tally"),
+    h("p", { class: "sub" }, "This tally is for the party's own people. Enter your access code."),
+    problem ? h("p", { class: "errmsg" }, problem) : null, h("label", { for: "access" }, "Access code"), h("br"), inp, h("p", {}, go)));
+  try { if (sessionStorage.getItem("kt_view")) { sessionStorage.removeItem("kt_view"); if (!problem) $("#content").prepend(h("p", { class: "errmsg" }, "That code was not accepted.")); } } catch (e) { /* ignore */ }
+}
+
 /* ---------- boot ---------- */
 async function boot() {
   try {
     CFG = await api("config");
     ELECTIONS = await api("elections");
   } catch (e) {
+    if (e.status === 401 || e.status === 403) return askAccess(e.status === 403 ? e.message : "");
     $("#content").replaceChildren(h("div", { class: "card empty" }, "The results server is not reachable: " + e.message));
     return;
   }

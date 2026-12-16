@@ -18,6 +18,7 @@ Raw inputs (all in data/2022/raw/):
   base/*.csv                             presidential county results + 2 gazetted governors (loaded earlier)
 """
 import csv
+import sys
 import json
 import os
 import re
@@ -119,12 +120,12 @@ def main():
     have_gov = {"001", "037"}
     parties_used = set(PARTY_NAMES)
 
-    def add_winner(race, level, code, name, party_abbr, source, running_mate=""):
+    def add_winner(race, level, code, name, party_abbr, source, running_mate="", votes=""):
         party_abbr = party(party_abbr)
         if party_abbr:
             parties_used.add(party_abbr)
         cand.append([race, code, name, party_abbr, running_mate])
-        res.append([race, level, code, name, "", source, ""])
+        res.append([race, level, code, name, votes, source, ""])
         stat.append([race, level, code, "", "", "", "winner_only", source])
 
     # ---------------- governors -----------------------------------------------------------------
@@ -245,6 +246,108 @@ def main():
         else:
             review.append(["woman_rep", counties[cc]["name"], "no woman representative listed for this county", "", "parliament list"])
 
+    # ---------------- Gazette votes -----------------------------------------------------------------
+    # Winners' votes from Kenya Gazette Notices 9949/9951 (governors, woman reps), 9955 (senators) and 10535 (postponed
+    # polls), as transcribed on VotePulse. Rule: the gazette table is used to (a) add votes to winners already loaded
+    # from other sources, after checking name and party agree, and (b) fill seats that were held back.
+    VP = os.path.join(RAW, "votepulse")
+    cons_by_norm = {norm(n): c for c, n in const_name.items()}
+    cnty_norm = dict(county_by_norm)
+    cnty_norm["nairobicity"] = "047"
+    toks = lambda s: set(re.sub(r"[^a-z ]", " ", s.lower().replace("'", "")).split())
+    idx = {(c[0], c[1]): i for i, c in enumerate(cand) if c[0] != "president"}
+    ridx = {(r[0], r[2]): i for i, r in enumerate(res) if r[0] != "president"}
+    review = []                                            # the held-back items are all resolved below (asserted)
+    aliases, filled, gaz, fuller = [], [], {}, []
+    for race, level in (("governor", "county"), ("senator", "county"), ("woman_rep", "county"), ("mp", "constituency")):
+        with open(os.path.join(VP, race + ".psv"), encoding="utf-8") as f:
+            lines = [ln.rstrip("\n").split("|") for ln in f if ln.strip()]
+        assert len(lines) == (290 if race == "mp" else 47), (race, len(lines))
+        for p in lines:
+            if level == "county":
+                place, name, pty, v = p[0], p[1], p[2], p[3]
+                code = cnty_norm.get(norm(place))
+            else:
+                place, name, pty, v = p[1], p[2], p[3], p[4]
+                code = cons_by_norm.get(norm(place))
+            if not code:
+                raise SystemExit(f"gazette row not matched to a region: {race} {place}")
+            votes = int(v) if v.strip() else ""
+            key = (race, code)
+            gaz[key] = (place, votes)
+            if key in idx:
+                old = cand[idx[key]]
+                a, b = toks(old[2]), toks(name)
+                if party(old[3]) != party(pty) and not (a & b):
+                    review.append([race, place, "gazette table and earlier source name different winners",
+                                   f"{old[2]} ({old[3]}) / {name} ({pty})", "votes not attached"])
+                    continue
+                if a != b and not (a <= b or b <= a):          # a fuller or shorter form of the same name is not worth listing
+                    aliases.append(f"{race} {place}: loaded as '{old[2]}', gazette prints '{name}'")
+                elif a != b:
+                    fuller.append(place)
+                if not old[3] and party(pty):                    # earlier source gave no party: take the gazette's
+                    old[3] = party(pty)
+                    parties_used.add(old[3])
+                ri = ridx[key]
+                if res[ri][4] != "" and votes != "" and int(res[ri][4]) != votes:
+                    review.append([race, place, "votes differ between the Gazette and an earlier load",
+                                   f"{res[ri][4]} / {votes}", "kept the earlier figure"])
+                    continue
+                if res[ri][4] == "":
+                    res[ri][4] = votes
+                    res[ri][5] = "gazette_votepulse"
+            else:
+                head, _, rest = name.partition(" ")
+                add_winner(race, level, code, f"{rest} {head}".strip(), pty, "gazette_votepulse", votes=votes)
+                filled.append(f"{race} {place}")
+    ngov = sum(1 for k in gaz if k[0] == "governor")
+    assert (ngov, sum(1 for k in gaz if k[0] == "senator"), sum(1 for k in gaz if k[0] == "woman_rep"),
+            sum(1 for k in gaz if k[0] == "mp")) == (47, 47, 47, 290)
+    # sanity checks on the votes
+    pres_valid = {r[2]: int(r[4]) for r in stat if r[0] == "president" and r[1] == "county" and r[4] not in ("", None)}
+    reg_of = {(r[0], r[1]): int(r[4]) for r in reg_rows}
+    for (race, code), (place, votes) in sorted(gaz.items()):
+        if votes == "":
+            continue
+        lvl = "constituency" if race == "mp" else "county"
+        if votes > reg_of[(lvl, code)]:
+            review.append([race, place, "winner's votes exceed registered voters", f"{votes:,} > {reg_of[(lvl, code)]:,}", "check the source"])
+        elif race != "mp" and code in pres_valid and votes > pres_valid[code]:
+            review.append([race, place, "winner's votes exceed valid presidential votes in the county", f"{votes:,} > {pres_valid[code]:,}", "check the source"])
+    for code in sorted({k[1] for k in gaz if k[0] != "mp"}):
+        vs = {r: gaz[(r, code)][1] for r in ("governor", "senator", "woman_rep") if gaz[(r, code)][1] != ""}
+        for x, y in (("governor", "senator"), ("governor", "woman_rep"), ("senator", "woman_rep")):
+            if x in vs and y in vs and vs[x] == vs[y]:
+                review.append([x + " / " + y, gaz[(x, code)][0], "two different seats show exactly the same vote count",
+                               f"{vs[x]:,}", "probably a transcription error in one of them; check the Gazette"])
+    sen_loaded = sum(1 for c in cand if c[0] == "senator")
+    wr_loaded = sum(1 for c in cand if c[0] == "woman_rep")
+    mp_loaded = sum(1 for c in cand if c[0] == "mp")
+    gov_loaded = sum(1 for c in cand if c[0] == "governor")
+    votes_with = {r: sum(1 for x in res if x[0] == r and x[4] != "") for r in ("governor", "senator", "woman_rep", "mp")}
+    # ---------------- MCAs (ward winners) ------------------------------------------------------
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import mca_layer
+    mc, mr, ms, mrev, mcounts = mca_layer.load(os.path.join(RAW, "mca"), wards, PARTY_NAMES, party)
+    cand += mc
+    res += mr
+    stat += ms
+    for c in mc:
+        if c[3]:
+            parties_used.add(c[3])
+    write("mca_review.csv", ["race", "county", "ward", "issue", "detail"], mrev)
+    mca_loaded = mcounts["loaded"]
+    nowhere = mcounts["absent"]
+    mca_note = (f"Winner, party and the winner's votes for {mca_loaded} wards, from a secondary copy of the Gazette read through a "
+                f"page summary (not checked against the Gazette itself); every row passed the checks in tools/mca_layer.py. "
+                f"{len(mrev)} wards are held back (mca_review.csv): {nowhere} have no row in the source copy, the rest failed a check. "
+                f"{mcounts['party_kept_as_printed']} winners belong to minor parties not in parties.csv; their party text is kept as printed")
+    print("MCAs loaded:", mca_loaded, "| held back:", len(mrev), {k: v for k, v in mcounts.items() if not k.startswith(("county_", "_"))})
+    print("filled from the Gazette table:", filled)
+    print("fuller/shorter form of the same name:", len(fuller), "| spelled differently:", len(aliases))
+    print("votes attached:", votes_with)
+
     # ---------------- write ---------------------------------------------------------------------
     write("candidates.csv", ["race", "region_code", "candidate", "party", "running_mate"], cand)
     write("results.csv", ["race", "region_level", "region_code", "candidate", "votes", "source", "contest_code"], res)
@@ -271,6 +374,12 @@ def main():
          "News list published during counting. Vote counts not loaded."],
         ["star_governors", "The Star: Governor race, list of winners (12 Aug 2022)", "https://www.the-star.co.ke/news/realtime/2022-08-12-governor-race-list-of-winners",
          "News list published during counting; contains provisional vote counts that were not loaded."],
+        ["gazette_votepulse", "Kenya Gazette Notices 9949 and 9951 (governors, woman reps), 9955 (senators) and 10535 (postponed polls): winners with votes, as transcribed on VotePulse",
+         "https://votepulse.co.ke/kenya-elections/results/2022",
+         "Winners only: runners-up are not in this table. A secondary transcription of the Gazette, not the Gazette itself. Cross-checked against the lists loaded earlier: for all 421 winners already loaded the seat and party agree (one blank party was filled); 42 gazette names are fuller forms of the loaded name and 22 are spelled differently (listed in DATA_NOTES.md). The other 10 seats were filled from this table. Kericho woman rep was elected unopposed (no count)."],
+        ["mca_gazette_copy", "Education News Hub Kenya: IEBC list of elected and gazetted MCAs 2022 per county, plus votes garnered",
+         "https://educationnewshub.co.ke/",
+         "A website copy of the Gazette's MCA declarations, one page per county. Read through a page-summarising fetch tool, so spelling, name order and party text may differ from the Gazette; ward names and vote counts were checked against the IEBC ward list (see tools/mca_layer.py). A period used as a thousands separator ('4.469') was read as 4,469. Names appear in mixed order (surname first in many counties). Not every county is complete."],
         ["transtally_governors", "TransTally: 2022 governor results", "https://transtally.co.ke/elections/2022/governor",
          "Winners and parties only; page says results are provisional."],
     ]
@@ -278,9 +387,10 @@ def main():
     write("review_needed.csv", ["race", "place", "issue", "candidates", "detail"], review)
 
     meta = {"id": "ke2022", "name": "2022 General Election", "year": 2022, "kind": "official", "status": "archived",
-            "note": ("Partly complete. Geography is complete (47 counties, 290 constituencies, 1,450 wards with registered voters, "
-                     "IEBC). President: all 47 county results. Governor, Senator, Woman Rep and MP: declared winners only, with no vote "
-                     "counts, and a handful of seats held back for review. MCA winners are not loaded. See data/2022/DATA_NOTES.md.")}
+            "note": ("Geography is complete (47 counties, 290 constituencies, 1,450 wards with registered voters, IEBC). "
+                     "President: all 47 county results. Governor, Senator, Woman Rep and MP: every seat, with the winner and the winner's "
+                     "votes only (runners-up are not loaded). MCA: winners and their votes for most wards, from a secondary copy of the "
+                     "Gazette; the rest are held back. See data/2022/DATA_NOTES.md.")}
     with open(os.path.join(D, "election.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
 
@@ -293,11 +403,13 @@ def main():
         f.write("| Seat | Loaded | Notes |\n|---|---|---|\n")
         f.write("| Geography | 47 counties, 290 constituencies, 1,450 wards | Ward registered voters sum to 22,102,532 (IEBC total); all 290 constituency sums match an independent list |\n")
         f.write("| President | 47 county results, all candidates | Read through a page summary of the IEBC PDF; Kilifi and West Pokot valid-vote totals are off by 10 and 100, and county rows sum slightly below the published national totals (kept visible in the app) |\n")
-        f.write(f"| Governor | {len(gov) + 2} of 47 | Winner and party only (votes for Mombasa and Kakamega from the Gazette). 3 counties held back: sources disagree |\n")
-        f.write(f"| Senator | {sen_loaded} of 47 | Winner and party only |\n")
-        f.write(f"| Woman Rep | {wr_loaded} of 47 | Winner and party only |\n")
-        f.write(f"| MP | {mp_loaded} of 290 | Winner and party only |\n")
-        f.write("| MCA | 0 of 1,450 | Not loaded: no usable source reached |\n\n")
+        f.write(f"| Governor | {gov_loaded} of 47 | Winner, party and the winner's votes (Gazette). Runners-up not loaded |\n")
+        f.write(f"| Senator | {sen_loaded} of 47 | Winner, party and the winner's votes (Gazette). Runners-up not loaded |\n")
+        f.write(f"| Woman Rep | {wr_loaded} of 47 | Winner, party and the winner's votes (Gazette). Kericho was unopposed, so it has no count |\n")
+        f.write(f"| MP | {mp_loaded} of 290 | Winner, party and the winner's votes (Gazette). Runners-up not loaded |\n")
+        f.write(f"| MCA | {mca_loaded} of 1,450 | {mca_note} |\n\n")
+        if aliases:
+            f.write("Same person, spelled differently in two sources (earlier spelling kept):\n\n" + "\n".join("- " + a for a in aliases) + "\n\n")
         f.write(f"See review_needed.csv ({len(review)} items). ")
         f.write("Registered voters: the county table used with the presidential results totals 22,110,015, the ward list totals "
                 f"22,102,532; {sum(1 for d in diffs if d[3])} counties differ (ward sums are lower, by {-sum(d[3] for d in diffs):,} in total, "

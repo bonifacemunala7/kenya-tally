@@ -20,18 +20,24 @@ python -m unittest discover -s tests     # optional: 24 tests
 |---|---|---|
 | Geography | 47 counties, 290 constituencies, 1,450 wards | IEBC ward list with registered voters. Ward total 22,102,532 matches the IEBC total; all 290 constituency sums match an independent list |
 | President | 47 county results, all four candidates | Full votes. Read through a page summary of the IEBC PDF, so verify (see below) |
-| Governor | 44 of 47 | Winner and party. Votes for Mombasa and Kakamega only (Gazette) |
-| Senator | 47 of 47 | Winner and party |
-| Woman Rep | 45 of 47 | Winner and party |
-| MP | 285 of 290 | Winner and party |
-| MCA | 0 of 1,450 | Nothing: no usable source could be reached |
+| Governor | 47 of 47 | Winner, party and the winner's votes (Kenya Gazette notices, via a website transcription) |
+| Senator | 47 of 47 | Winner, party and the winner's votes |
+| Woman Rep | 47 of 47 | Winner, party and the winner's votes (Kericho was unopposed, so it has no count) |
+| MP | 290 of 290 | Winner, party and the winner's votes |
+| MCA | 1,384 of 1,450 | Winner, party and the winner's votes, from a website copy of the Gazette read through a page summary. 73 wards are held back, listed in `data/2022/mca_review.csv` (Meru 35, Mombasa 15 with no votes printed, the rest failed a check) |
 
-"Winner and party" means no vote counts: the app shows "Winner, votes not loaded". Vote counts that appear in
-news lists were deliberately not loaded because they could not be verified.
+**Runners-up are not loaded for any seat.** Only the winner and the winner's votes are, so the app shows no
+percentage shares for those seats. President is the only seat with every candidate.
 
-**Held back, not guessed.** Where sources disagree or a source contradicts itself, the item is left empty and
-listed in `data/2022/review_needed.csv` (11 items: 3 governors, 5 MPs, 2 woman reps) with the conflicting rows,
-so one person with the original document can settle them in minutes. Every fact traces to a file in
+**How the new data was checked.** The winners already loaded from other lists were compared with the Gazette
+table: seat and party agree for all 421 (22 names are spelled differently and 42 are fuller forms; listed in
+`DATA_NOTES.md`). Votes were checked against registered voters at county, constituency and ward level.
+Every MCA row had to match an IEBC ward name and have votes of at most 85% of that ward's registered voters
+(`tools/mca_layer.py`). Minor parties not in `parties.csv` keep their party text as printed (121 winners).
+
+**Still to verify.** MCA names and votes came through a page summary, so open the Gazette to spot-check before
+anything is published. One item is in `data/2022/review_needed.csv`: Mandera's governor and senator show exactly
+the same vote count (53,861), so one of them is probably a transcription error. Every fact traces to a file in
 `data/2022/raw/` and a URL in `sources.csv`; `python tools/build_2022.py` regenerates the CSVs from the raw files.
 
 **Known problems in the presidential data** (shown in the app and by `python manage.py check ke2022`): Kilifi and
@@ -88,6 +94,69 @@ python manage.py export ke2027 results.csv      # flat file anyone can re-add
 4. Station-level Form 34A data fits the same schema (`level = station`); votes sum upward to ward, constituency,
    county and national automatically.
 5. Older databases upgrade themselves: run any `manage.py` command and the schema migrates without losing data.
+
+## Transmission (2027 results from polling stations)
+
+Each polling station is a region under its ward. An agent at the station sends the counts for every seat; an
+accepted entry becomes ordinary results at that station, so county, constituency and ward totals, the public pages
+and the live "N of M stations reporting" bar all update by themselves.
+
+Set-up, in order:
+
+    python manage.py new-election ke2027 "2027 General Election" 2027 --copy-geography-from ke2022
+    python manage.py stations ke2027 stations.csv      # your real station list (all-or-nothing import)
+    python manage.py agents ke2027 tokens.csv          # one secret code per station; keep this file private
+    KT_ADMIN_TOKEN=<long secret> python manage.py serve --host 0.0.0.0 --port 8080
+    python manage.py rehearse                          # a SIMULATED election with 55,974 stations, for practice
+    python tools/loadtest.py --db copy.db --tokens tokens.csv --election tx2027
+
+* Agents open `/agent.html#<code>` on a phone. Counts are saved on the phone before sending and resent with the
+  same key until the server confirms, so a dropped signal never loses or double-counts an entry. A photo of the
+  signed form is shrunk on the phone to about 200 KB or less.
+* Checks: malformed entries are refused. Entries that look wrong (more votes than registered voters, turnout of
+  97% or more, over 10% rejected, one candidate with 99% or more, seats that disagree on ballots cast, a changed
+  entry after acceptance) are held. A reviewer approves or rejects them at `/review.html` (admin token), or a
+  second agent at the same station sending the same numbers confirms them.
+* Every submission is stored append-only and hash-chained; `python manage.py verify-tx` re-checks the chain.
+* The codes are stored only as hashes. The token CSVs are git-ignored; do not commit them.
+
+Measured load test (the rehearsal database, 55,974 stations, one form fetch plus one submission each, run on a
+2-core sandbox that also ran the load generator): all 55,974 accepted with 0 errors in 152 s (about 370 per
+second); submit latency p50 208 ms, p95 292 ms; national totals equalled the sum sent for all six seats; hash
+chain intact. During the flood the public live/summary refresh had p95 of 1.3 s. Real election night spreads
+this over hours, so the capacity is well above the need. This does not test real phones, real networks or
+a server on the internet.
+
+Deploying for real: this must run on an internet-facing server behind an HTTPS proxy (not on a phone in Termux).
+SQLite with one writer suits this volume; if you want several app servers, move to PostgreSQL. Store photos in
+object storage (55,000 photos at 200 KB is about 11 GB). The agent page needs a decision on identity (how codes
+are handed out and revoked), and SMS/USSD for stations with no data is not built.
+
+## Party parallel tally (e.g. Linda Mwananchi Movement)
+
+Run the same system as a **private party tally**. Branding is in `config.lmm.json` (name, "LMM", blue). To use your own logo, put
+the image file in `web/` (e.g. `web/lmm-logo.png`) and set `"logo_image": "/lmm-logo.png"`. Every page then shows a bar saying it is a
+private party tally and not an official result.
+
+    KT_ADMIN_TOKEN=<long secret> KT_PARTY="Linda Mwananchi Movement" KT_PARTY_CODE=<party abbreviation on the ballot list> \
+    KT_SMS_SECRET=<gateway secret> KT_SMS_NUMBER=<the number agents text> \
+    python manage.py --config config.lmm.json serve
+
+| Need | How |
+|---|---|
+| Only party people see results | Setting `KT_PARTY` makes the results pages need an access code: `python manage.py viewer tx2027 "Jane Wanjiru"` (whole tally) or `... --role coordinator --scope <county/constituency/ward code>` (command centre, own area only). Codes are shown once and stored hashed. |
+| Command centre | `/command.html`: stations not reporting (with the agent's phone and a CSV call list), odd patterns, comparison with the official forms, the party's votes by seat and a rough, clearly labelled national estimate. |
+| Compare with the official forms | Type or export the IEBC's published Form 34A figures into a CSV (`station_code,race,candidate,votes`, plus a `REJECTED` row per seat) and run `python manage.py official tx2027 forms.csv --source "IEBC Form 34A"`. All or nothing. Nothing is filled in for you. |
+| Close races | `python manage.py watch tx2027 <place code>`: every station there needs a second agent with the same numbers, or a reviewer. |
+| Text messages | Agents text `KT P=120,90,5,3 G=... S=... W=... M=... C=...` (votes in ballot order, rejected last; `KT LIST` shows the order). Your SMS gateway POSTs `{"from","text"}` to `/api/sms` with the secret; the JSON `reply` is what to send back. Needs a gateway account and a small adapter for its format; not tested against any real gateway. No USSD. |
+| Works offline | The agent page installs on the phone and opens with no signal; entries are kept and sent when the signal returns. Needs HTTPS in production. |
+| Reviewer rules | Reviewers give their name; approving an entry with a photo requires ticking that the numbers match the photo; both are in the audit log. |
+| Evidence pack | `python manage.py dispute tx2027 <place code> pack.zip`: all submissions, audit trail, comparison, photos, and a SHA-256 manifest. |
+| After the election | `python manage.py wipe-personal tx2027 --yes` erases agent names and phone numbers. See `docs/DATA_PROTECTION.md`. |
+| Real server | `deploy/` has a Docker + HTTPS (Caddy) setup and a backup script. Not tested here. |
+
+Not built: agent login by one-time SMS code (agents use their secret code; SMS entry is identified by phone number only), USSD, a
+call-centre screen (a clerk can use the agent page with the station's code), and the real 2027 polling-station list, which you must load.
 
 ## Before real use
 

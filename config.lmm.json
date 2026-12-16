@@ -1,0 +1,34 @@
+{
+  "app": {
+    "title": "Linda Mwananchi Movement",
+    "subtitle": "Party parallel tally: from the polling station up",
+    "logo_text": "LMM",
+    "logo_image": "/lmm-logo.png",
+    "footer": "Linda Mwananchi Movement parallel tally. This is the party's own count from its agents' forms, not an official IEBC result. Check against the official forms before relying on any number."
+  },
+  "theme": {
+    "accent": "#1c68e3",
+    "accent_dark": "#4da3ff",
+    "radius": "12px"
+  },
+  "default_election": "tx2027",
+  "features": {
+    "show_sources": true,
+    "show_reference_check": true,
+    "show_search": true,
+    "page_size": 50
+  },
+  "races": [
+    {"code": "president", "name": "President", "short": "President", "level": "national"},
+    {"code": "governor", "name": "Governor", "short": "Governor", "level": "county"},
+    {"code": "senator", "name": "Senator", "short": "Senator", "level": "county"},
+    {"code": "woman_rep", "name": "Woman Representative", "short": "Woman Rep", "level": "county"},
+    {"code": "mp", "name": "Member of the National Assembly", "short": "MP", "level": "constituency"},
+    {"code": "mca", "name": "Member of County Assembly", "short": "MCA", "level": "ward"}
+  ],
+  "labels": {
+    "levels": {"national": "National", "county": "County", "constituency": "Constituency", "ward": "Ward", "station": "Polling station"},
+    "levels_plural": {"national": "National", "county": "Counties", "constituency": "Constituencies", "ward": "Wards", "station": "Polling stations"}
+  },
+  "expected_counts": {"county": 47, "constituency": 290, "ward": 1450}
+}

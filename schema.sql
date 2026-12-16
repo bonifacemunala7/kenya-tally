@@ -134,3 +134,34 @@ CREATE TABLE IF NOT EXISTS tx_events(
   event TEXT NOT NULL, actor TEXT, note TEXT
 );
 CREATE INDEX IF NOT EXISTS ix_events_election ON tx_events(election_id, id);
+
+-- ---------------------------------------------------------------- party / parallel-tally additions (schema v4)
+-- Close races: a submission from these stations is held until a second agent sends the same numbers or a reviewer approves.
+CREATE TABLE IF NOT EXISTS watch_stations(
+  election_id TEXT NOT NULL, station_id INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT '', added_at TEXT NOT NULL,
+  PRIMARY KEY(election_id, station_id)
+);
+
+-- The official Form 34A figures as typed or imported from the IEBC's published forms, kept apart from our own tally
+-- so the two can be compared. One row per station per seat.
+CREATE TABLE IF NOT EXISTS official_forms(
+  election_id TEXT NOT NULL, station_id INTEGER NOT NULL, race TEXT NOT NULL,
+  payload TEXT NOT NULL,                    -- {"votes": {"<candidate id>": n}, "rejected": n}
+  source TEXT NOT NULL, imported_at TEXT NOT NULL,
+  PRIMARY KEY(election_id, station_id, race)
+);
+
+-- People who may look at a private (party) tally. role 'viewer' = whole tally; 'coordinator' = command-centre views
+-- inside scope_path only. Only a hash of the token is stored.
+CREATE TABLE IF NOT EXISTS viewers(
+  id INTEGER PRIMARY KEY, election_id TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('viewer','coordinator')),
+  scope_path TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+);
+
+-- Every text message received and the reply sent, so SMS entries (which have no photo) can be audited.
+CREATE TABLE IF NOT EXISTS sms_log(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, phone TEXT NOT NULL, agent_id INTEGER, election_id TEXT,
+  body TEXT NOT NULL, outcome TEXT NOT NULL, reply TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_agents_phone ON agents(phone);

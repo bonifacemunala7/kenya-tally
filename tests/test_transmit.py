@@ -301,7 +301,7 @@ class TestHTTP(Base):
         held = self.call("GET", "/api/admin/held?election=t27", token="admin-secret-token")[1]
         self.assertEqual(len(held), 1)
         self.assertEqual(self.call("GET", f"/api/admin/photo?id={held[0]['id']}", token="admin-secret-token")[1], JPEG)
-        self.assertEqual(self.call("POST", "/api/admin/review", {"id": held[0]["id"], "decision": "approve"}, "admin-secret-token")[0], 200)
+        self.assertEqual(self.call("POST", "/api/admin/review", {"id": held[0]["id"], "decision": "approve", "reviewer": "Jane W", "photo_checked": True}, "admin-secret-token")[0], 200)
         v = self.call("GET", "/api/view?election=t27&race=president")[1]
         self.assertEqual([c["votes"] for c in v["candidates"]], [250, 100])
 

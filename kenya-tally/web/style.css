@@ -99,3 +99,31 @@ footer { max-width: 980px; margin: 0 auto; padding: 8px 16px 32px; color: var(--
 /* admin page widths (inline styles are blocked by the content security policy) */
 .w-sm { width: 120px; } .w-md { width: min(260px, 100%); } .w-lg { width: min(420px, 100%); } .w-xl { width: min(520px, 100%); }
 code { background: var(--bg); padding: 1px 5px; border-radius: 6px; font-size: .9em; }
+
+/* ---- live transmission: agent page, reviewer page, live bar ---- */
+.numrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line, #e3e3e3); }
+.numrow:first-of-type { border-top: 0; }
+.numname { flex: 1; font-weight: 600; }
+.numname small { font-weight: 400; opacity: .7; }
+.numin { width: 7.5em; font-size: 1.25rem; text-align: right; padding: 10px; }
+.warn { color: #b42318; font-weight: 600; }
+.okmsg { background: #e6f6ec; color: #14532d; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+.errmsg { background: #fdecea; color: #8a1c13; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+.formphoto { max-width: 100%; height: auto; border-radius: 8px; }
+.live { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--card, #fff); border: 1px solid var(--line, #e3e3e3); border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; font-size: .95rem; }
+.live .pulse { width: 10px; height: 10px; border-radius: 50%; background: #d92d20; animation: pulse 1.6s infinite; }
+.live .meter { flex: 1 1 140px; height: 8px; border-radius: 4px; background: var(--line, #e3e3e3); overflow: hidden; }
+.live .meter i { display: block; height: 100%; background: var(--accent, #0b6e4f); }
+.live .w0 { width: 0 } .live .w5 { width: 5% } .live .w10 { width: 10% } .live .w15 { width: 15% } .live .w20 { width: 20% } .live .w25 { width: 25% }
+.live .w30 { width: 30% } .live .w35 { width: 35% } .live .w40 { width: 40% } .live .w45 { width: 45% } .live .w50 { width: 50% } .live .w55 { width: 55% }
+.live .w60 { width: 60% } .live .w65 { width: 65% } .live .w70 { width: 70% } .live .w75 { width: 75% } .live .w80 { width: 80% } .live .w85 { width: 85% }
+.live .w90 { width: 90% } .live .w95 { width: 95% } .live .w100 { width: 100% }
+@keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .25 } }
+@media (prefers-reduced-motion: reduce) { .live .pulse { animation: none; } }
+
+/* party branding */
+.partybar { background: var(--accent); color: #fff; text-align: center; font-size: .85rem; font-weight: 600; padding: 6px 12px; letter-spacing: .02em; }
+.logo.hasimg { background: transparent; padding: 0; width: auto; min-width: 0; height: auto; }
+.logoimg { height: 56px; width: auto; max-width: 90px; object-fit: contain; display: block; }
+.scroll { overflow-x: auto; }
+.scroll th, .scroll td { white-space: nowrap; padding-right: 14px; }

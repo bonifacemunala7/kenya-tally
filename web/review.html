@@ -16,15 +16,18 @@
     <h2>Sign in</h2>
     <p class="sub">Use the admin token. It is kept in this page only and is never stored.</p>
     <label for="token">Admin token</label><br>
-    <input id="token" type="password" autocomplete="off" class="w-lg"><br>
+    <input id="token" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" class="w-lg"><br>
+    <label for="who">Your name (recorded with every decision)</label><br>
+    <input id="who" class="w-lg" autocomplete="name" maxlength="60"><br>
     <label for="eid">Election id</label><br>
-    <input id="eid" list="elist" placeholder="ke2027" class="w-md" autocomplete="off">
+    <input id="eid" list="elist" placeholder="tx2027" class="w-md" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
     <datalist id="elist"></datalist>
     <p><button id="load" type="button">Show held results</button></p>
     <div id="msg" aria-live="polite"></div>
   </section>
   <div id="list"></div>
 </main>
+<script src="brand.js"></script>
 <script src="review.js"></script>
 </body>
 </html>

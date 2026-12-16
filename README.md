@@ -132,6 +132,32 @@ SQLite with one writer suits this volume; if you want several app servers, move 
 object storage (55,000 photos at 200 KB is about 11 GB). The agent page needs a decision on identity (how codes
 are handed out and revoked), and SMS/USSD for stations with no data is not built.
 
+## Party parallel tally (e.g. Linda Mwananchi Movement)
+
+Run the same system as a **private party tally**. Branding is in `config.lmm.json` (name, "LMM", blue). To use your own logo, put
+the image file in `web/` (e.g. `web/lmm-logo.png`) and set `"logo_image": "/lmm-logo.png"`. Every page then shows a bar saying it is a
+private party tally and not an official result.
+
+    KT_ADMIN_TOKEN=<long secret> KT_PARTY="Linda Mwananchi Movement" KT_PARTY_CODE=<party abbreviation on the ballot list> \
+    KT_SMS_SECRET=<gateway secret> KT_SMS_NUMBER=<the number agents text> \
+    python manage.py --config config.lmm.json serve
+
+| Need | How |
+|---|---|
+| Only party people see results | Setting `KT_PARTY` makes the results pages need an access code: `python manage.py viewer tx2027 "Jane Wanjiru"` (whole tally) or `... --role coordinator --scope <county/constituency/ward code>` (command centre, own area only). Codes are shown once and stored hashed. |
+| Command centre | `/command.html`: stations not reporting (with the agent's phone and a CSV call list), odd patterns, comparison with the official forms, the party's votes by seat and a rough, clearly labelled national estimate. |
+| Compare with the official forms | Type or export the IEBC's published Form 34A figures into a CSV (`station_code,race,candidate,votes`, plus a `REJECTED` row per seat) and run `python manage.py official tx2027 forms.csv --source "IEBC Form 34A"`. All or nothing. Nothing is filled in for you. |
+| Close races | `python manage.py watch tx2027 <place code>`: every station there needs a second agent with the same numbers, or a reviewer. |
+| Text messages | Agents text `KT P=120,90,5,3 G=... S=... W=... M=... C=...` (votes in ballot order, rejected last; `KT LIST` shows the order). Your SMS gateway POSTs `{"from","text"}` to `/api/sms` with the secret; the JSON `reply` is what to send back. Needs a gateway account and a small adapter for its format; not tested against any real gateway. No USSD. |
+| Works offline | The agent page installs on the phone and opens with no signal; entries are kept and sent when the signal returns. Needs HTTPS in production. |
+| Reviewer rules | Reviewers give their name; approving an entry with a photo requires ticking that the numbers match the photo; both are in the audit log. |
+| Evidence pack | `python manage.py dispute tx2027 <place code> pack.zip`: all submissions, audit trail, comparison, photos, and a SHA-256 manifest. |
+| After the election | `python manage.py wipe-personal tx2027 --yes` erases agent names and phone numbers. See `docs/DATA_PROTECTION.md`. |
+| Real server | `deploy/` has a Docker + HTTPS (Caddy) setup and a backup script. Not tested here. |
+
+Not built: agent login by one-time SMS code (agents use their secret code; SMS entry is identified by phone number only), USSD, a
+call-centre screen (a clerk can use the agent page with the station's code), and the real 2027 polling-station list, which you must load.
+
 ## Before real use
 
 * **No login for the public site and no TLS.** Put it behind a reverse proxy with HTTPS if public, and use a long

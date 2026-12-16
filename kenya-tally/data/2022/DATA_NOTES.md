@@ -4,10 +4,35 @@
 |---|---|---|
 | Geography | 47 counties, 290 constituencies, 1,450 wards | Ward registered voters sum to 22,102,532 (IEBC total); all 290 constituency sums match an independent list |
 | President | 47 county results, all candidates | Read through a page summary of the IEBC PDF; Kilifi and West Pokot valid-vote totals are off by 10 and 100, and county rows sum slightly below the published national totals (kept visible in the app) |
-| Governor | 44 of 47 | Winner and party only (votes for Mombasa and Kakamega from the Gazette). 3 counties held back: sources disagree |
-| Senator | 47 of 47 | Winner and party only |
-| Woman Rep | 45 of 47 | Winner and party only |
-| MP | 285 of 290 | Winner and party only |
-| MCA | 0 of 1,450 | Not loaded: no usable source reached |
+| Governor | 47 of 47 | Winner, party and the winner's votes (Gazette). Runners-up not loaded |
+| Senator | 47 of 47 | Winner, party and the winner's votes (Gazette). Runners-up not loaded |
+| Woman Rep | 47 of 47 | Winner, party and the winner's votes (Gazette). Kericho was unopposed, so it has no count |
+| MP | 290 of 290 | Winner, party and the winner's votes (Gazette). Runners-up not loaded |
+| MCA | 1384 of 1,450 | Winner, party and the winner's votes for 1384 wards, from a secondary copy of the Gazette read through a page summary (not checked against the Gazette itself); every row passed the checks in tools/mca_layer.py. 73 wards are held back (mca_review.csv): 41 have no row in the source copy, the rest failed a check. 121 winners belong to minor parties not in parties.csv; their party text is kept as printed |
 
-See review_needed.csv (11 items). Registered voters: the county table used with the presidential results totals 22,110,015, the ward list totals 22,102,532; 46 counties differ (ward sums are lower, by 7,483 in total, possibly special-category voters). The app keeps the county table's figure at county level and the ward list's figures below it.
+Same person, spelled differently in two sources (earlier spelling kept):
+
+- governor Tana River: loaded as 'Dhadho Godhana', gazette prints 'Dhadho Gaddae Godana'
+- governor Lamu: loaded as 'Issa Abdallah Timamy', gazette prints 'Timamy Issa Abdalla'
+- governor Isiolo: loaded as 'Abdi Hassan Guyo', gazette prints 'Hassan Abdi Ibrahim'
+- governor Nyeri: loaded as 'Mutahi Kahiga', gazette prints 'Kahiga Edward Mwalimu'
+- governor Kirinyaga: loaded as 'Ann Waiguru', gazette prints 'Waiguru Anne Mumbi'
+- governor Elgeyo/Marakwet: loaded as 'Wisley Rotich', gazette prints 'Rotich Wesley Kipyegon'
+- governor Bomet: loaded as 'Hilary Barchok', gazette prints 'Barchok Kipng'eno Hillary'
+- senator Garissa: loaded as 'Abdul Mohammed Haji', gazette prints 'Haji Abdulkadir Mohammed'
+- senator Tharaka-Nithi: loaded as 'Gataya Mo Fire Mwenda', gazette prints 'Mwenda Julius Gataya'
+- woman_rep Migori: loaded as 'Fatuma Zainabu Mohammed', gazette prints 'Mohammed Fatuma Zinabu'
+- mp Igembe North: loaded as 'Julius Taitumu M'Anaiba', gazette prints 'M’Anaiba Julius Taitumu'
+- mp Kilome: loaded as 'Thudeeus Kithua Nzambia', gazette prints 'Nzambia Thuddeus Kithua'
+- mp Othaya: loaded as 'Michael Wambugu Wainaina', gazette prints 'Wainaina Micheal Wambugu'
+- mp Marakwet East: loaded as 'David Kangogo Bowen', gazette prints 'Bowen David Kongogo'
+- mp Tinderet: loaded as 'Julius Melly Kipbiwot', gazette prints 'Kipbiwot Julius Meli'
+- mp Mogotio: loaded as 'Reuben Kiborek Kipgnor', gazette prints 'Kipngor Reuben Kiborek'
+- mp Nakuru Town West: loaded as 'Samuel Arama', gazette prints 'Arama Samwel'
+- mp Emurua Dikirr: loaded as 'Johana Ng'eno Kipyegon', gazette prints 'Kipyegon Johana Ng’eno'
+- mp Narok North: loaded as 'Agnes Mantaine Pareiyo', gazette prints 'Pareyio Agnes Mantaine'
+- mp Kajiado West: loaded as 'Sunkuiya George Risa', gazette prints 'Risa Sunkuyia George'
+- mp Shinyalu: loaded as 'Frederick Lusuli Ikana', gazette prints 'Ikana Fredrick Lusuli'
+- mp Ndhiwa: loaded as 'Martin Peters Owino', gazette prints 'Owino Martins Peters'
+
+See review_needed.csv (1 items). Registered voters: the county table used with the presidential results totals 22,110,015, the ward list totals 22,102,532; 46 counties differ (ward sums are lower, by 7,483 in total, possibly special-category voters). The app keeps the county table's figure at county level and the ward list's figures below it.

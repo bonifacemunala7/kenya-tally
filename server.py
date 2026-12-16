@@ -21,6 +21,15 @@ Admin (only if the KT_ADMIN_TOKEN environment variable is set; send it as "Autho
     GET  /api/admin/photo?id=            the photo of a submission (image/jpeg)
     POST /api/admin/review               {"id", "decision": "approve"|"reject", "note"?}
 
+Party tally (set KT_PARTY="Party name" and KT_PARTY_CODE=<abbreviation>): the public read routes then need an access code
+(from `manage.py viewers`) or the admin token, and these command-centre routes exist (admin, viewer, or coordinator within scope):
+    GET /api/command/silent?election=&county=   stations not yet reporting, with the agent to chase    (.csv for a call list)
+    GET /api/command/alerts?election=           odd patterns worth a phone call
+    GET /api/command/compare?election=          our numbers against the imported official forms
+    GET /api/command/standing?election=         the party's votes by seat, and a rough estimate of its national share
+Text messages (set KT_SMS_SECRET): POST /api/sms with the gateway secret in X-Gateway-Secret or ?secret=, body {"from","text"}
+(JSON or a form); the JSON reply's "reply" is the text to send back.
+
 A load validates every row first and changes nothing if any row is bad. With dry_run=true it also changes
 nothing when everything is fine, and returns the findings so you can look before committing. Every real load
 makes a backup copy of the database first (backups/ next to the .db file).
@@ -42,6 +51,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import core
+import party
+import sms
 import transmit
 
 WEB = os.path.join(core.HERE, "web")
@@ -50,6 +61,9 @@ MAX_BODY = 20 * 1024 * 1024
 MAX_AGENT_BODY = 3 * 1024 * 1024                  # numbers plus a downsized photo
 CACHED = ("elections", "summary", "search", "view", "live")
 POST_ADMIN = ("/api/admin/load", "/api/admin/status", "/api/admin/review")
+GATED = CACHED + ("command/silent", "command/silent.csv", "command/alerts", "command/compare", "command/standing")
+MAX_SMS_BODY = 8192
+COMMAND_TTL = 10
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -90,6 +104,25 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": "wrong or missing admin token"}, 401)
             return False
         return True
+
+    def _who(self):
+        """('admin', None) | ('viewer'|'coordinator', row) | (None, None) for the token sent with the request."""
+        tok = self._bearer()
+        if not tok:
+            return None, None
+        if self.server.admin_token and hmac.compare_digest(tok.encode(), self.server.admin_token.encode()):
+            return "admin", None
+        con = core.connect(self.server.db)
+        try:
+            v = party.viewer_for_token(con, tok)
+        finally:
+            con.close()
+        return (v["role"], v) if v else (None, None)
+
+    def _deny(self, code, msg):
+        if code == 401:
+            time.sleep(0.3)
+        self._json({"error": msg}, code)
 
     def _read_json(self, limit):
         try:
@@ -146,13 +179,17 @@ class Handler(BaseHTTPRequestHandler):
             if route == "health":
                 return self._json({"ok": True})
             if route == "config":
-                return self._json(self.server.cfg)
+                return self._json(dict(self.server.cfg, party=({"name": self.server.party, "private": True} if self.server.party else None)))
             if route == "admin/status":
                 return self._json({"enabled": bool(self.server.admin_token)})
             if route == "agent/form":
                 con = core.connect(self.server.db)
                 try:
-                    return self._json(transmit.form(con, transmit.agent_for_token(con, self._bearer())))
+                    agent = transmit.agent_for_token(con, self._bearer())
+                    data = transmit.form(con, agent)
+                    data["sms"] = dict(sms.sms_card(transmit._station_races(con, agent)), number=self.server.sms_number,
+                                       enabled=bool(self.server.sms_secret))
+                    return self._json(data)
                 except transmit.AuthError as e:
                     time.sleep(0.3)
                     return self._json({"error": str(e)}, 401)
@@ -169,6 +206,16 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, data, "image/jpeg", {"Cache-Control": "private, no-store"})
                 finally:
                     con.close()
+            if route.startswith("command/") or (self.server.party and route in GATED):
+                who, v = self._who()
+                if who is None:
+                    return self._deny(401, "this tally is private: sign in with your access code")
+                if v is not None and "election" in q and v["election_id"] != q["election"]:
+                    return self._deny(403, "your access code is for a different election")
+                if route.startswith("command/"):
+                    return self._command(route, q, who, v)
+                if who == "coordinator":
+                    return self._deny(403, "coordinator codes open the command centre only")
             con = core.connect(self.server.db)
             try:
                 if route == "elections":
@@ -201,6 +248,8 @@ class Handler(BaseHTTPRequestHandler):
         route = urlparse(self.path).path
         if route == "/api/agent/submit":
             return self._agent_submit()
+        if route == "/api/sms":
+            return self._sms()
         if route not in POST_ADMIN:
             return self._json({"error": "unknown route"}, 404)
         if not self._admin_ok():
@@ -215,8 +264,11 @@ class Handler(BaseHTTPRequestHandler):
                     self.server.cache.clear()
                     transmit.clear_cache()
                     if route == "/api/admin/review":
-                        return self._json(transmit.review(con, int(body.get("id") or 0), str(body.get("decision", "")), "reviewer",
-                                                          str(body.get("note", ""))[:500]))
+                        who = " ".join(str(body.get("reviewer", "")).split())
+                        if not 2 <= len(who) <= 60:
+                            raise core.DataError("enter your name (2 to 60 letters): every decision is recorded against it")
+                        return self._json(transmit.review(con, int(body.get("id") or 0), str(body.get("decision", "")), "reviewer: " + who,
+                                                          str(body.get("note", ""))[:500], photo_checked=bool(body.get("photo_checked"))))
                     if route == "/api/admin/status":
                         core.set_status(con, str(body.get("election", "")), str(body.get("status", "")))
                         return self._json({"ok": True})
@@ -238,6 +290,83 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"ok": False, "error": str(e)}, 400)
         except sqlite3.Error as e:
             self._json({"ok": False, "error": "database error: " + str(e)}, 500)
+
+    def _command(self, route, q, who, v):
+        election = q.get("election", "")
+        con = core.connect(self.server.db)
+        try:
+            if not con.execute("SELECT 1 FROM elections WHERE id=?", (election,)).fetchone():
+                return self._json({"error": "unknown election"}, 404)
+            scope = v["scope_path"] if who == "coordinator" else ""
+            if q.get("region"):                                   # narrow further, never wider
+                p = party.find_region(con, election, q["region"])["path"]
+                if scope and not p.startswith(scope):
+                    return self._deny(403, "that place is outside your area")
+                scope = p
+            name = route[8:]
+            ckey = ("cmd", name, election, scope, q.get("county") or "")
+            hit = self.server.cache.get(ckey)
+            if hit and hit[0] > time.time() - COMMAND_TTL:
+                return self._send(200, hit[1], hit[2], hit[3])
+            _send = self._send
+
+            def keep(code, body, ctype, extra=None):                 # command views take 1-2 s at national scale: reuse for a few seconds
+                if code == 200 and self.server.cache_ttl > 0:
+                    self.server.cache[ckey] = (time.time(), body, ctype, extra)
+                _send(code, body, ctype, extra)
+            self._send = keep
+            if name == "silent.csv":
+                return self._send(200, party.silent_csv(con, election, scope, q.get("county") or None).encode(),
+                                  "text/csv; charset=utf-8", {"Cache-Control": "no-store", "Content-Disposition": "attachment; filename=silent_stations.csv"})
+            if name == "silent":
+                return self._json(party.silent(con, election, scope, q.get("county") or None))
+            if name == "alerts":
+                return self._json(party.alerts(con, election, scope, self.server.party_code))
+            if name == "compare":
+                return self._json(party.compare(con, election, scope))
+            if name == "standing":
+                if who == "coordinator":
+                    return self._deny(403, "the national standing is not open to coordinator codes")
+                return self._json(party.standing(con, election, self.server.party_code))
+            return self._json({"error": "unknown route"}, 404)
+        finally:
+            con.close()
+
+    def _sms(self):
+        if not self.server.sms_secret:
+            return self._json({"error": "SMS is not enabled: start the server with KT_SMS_SECRET set"}, 404)
+        u = urlparse(self.path)
+        given = self.headers.get("X-Gateway-Secret", "") or parse_qs(u.query).get("secret", [""])[0]
+        if not hmac.compare_digest(given.encode(), self.server.sms_secret.encode()):
+            return self._deny(401, "wrong or missing gateway secret")
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            n = -1
+        if n <= 0 or n > MAX_SMS_BODY:
+            return self._json({"error": "bad body size"}, 413)
+        raw = self.rfile.read(n).decode("utf-8", "replace")
+        if "json" in self.headers.get("Content-Type", ""):
+            try:
+                d = json.loads(raw)
+            except ValueError:
+                return self._json({"error": "body must be JSON or a form"}, 400)
+            if not isinstance(d, dict):
+                return self._json({"error": "body must be an object"}, 400)
+        else:
+            d = {k: v[0] for k, v in parse_qs(raw).items()}
+        sender = str(d.get("from") or d.get("sender") or d.get("phone") or "")
+        text = str(d.get("text") or d.get("message") or d.get("body") or "")
+        con = core.connect(self.server.db)
+        try:
+            with self.server.write_lock:
+                self.server.cache.clear()
+                reply = sms.handle(con, sender, text, str(d.get("id") or ""))
+        except sqlite3.Error:
+            return self._json({"error": "could not save just now; send again"}, 503)
+        finally:
+            con.close()
+        return self._json({"reply": reply})
 
     def _agent_submit(self):
         token = self._bearer()
@@ -265,19 +394,25 @@ class Handler(BaseHTTPRequestHandler):
             con.close()
 
 
-def make_server(db, cfg, host="127.0.0.1", port=8080, verbose=False, admin_token=None, cache_ttl=None, photo_dir=None):
+def make_server(db, cfg, host="127.0.0.1", port=8080, verbose=False, admin_token=None, cache_ttl=None, photo_dir=None,
+                party_name=None, party_code=None, sms_secret=None, sms_number=None):
     ThreadingHTTPServer.request_queue_size = 512          # a burst of agents must not be refused at the door
     ThreadingHTTPServer.daemon_threads = True
     srv = ThreadingHTTPServer((host, port), Handler)
     srv.db, srv.cfg, srv.verbose = db, cfg, verbose
     srv.admin_token = os.environ.get("KT_ADMIN_TOKEN", "") if admin_token is None else admin_token
+    env = os.environ.get
+    srv.party = env("KT_PARTY", "") if party_name is None else party_name              # set = private party tally: sign-in required
+    srv.party_code = env("KT_PARTY_CODE", "") if party_code is None else party_code    # the party's abbreviation on the ballot list
+    srv.sms_secret = env("KT_SMS_SECRET", "") if sms_secret is None else sms_secret
+    srv.sms_number = env("KT_SMS_NUMBER", "") if sms_number is None else sms_number
     srv.write_lock = threading.Lock()
     srv.cache, srv.cache_ttl = {}, float(os.environ.get("KT_CACHE_TTL", "2")) if cache_ttl is None else cache_ttl
     srv.photo_dir = photo_dir or os.environ.get("KT_PHOTO_DIR") or os.path.join(os.path.dirname(os.path.abspath(db)), "uploads")
     return srv
 
 
-def serve_in_thread(db, cfg, port=0, admin_token=None, cache_ttl=0, photo_dir=None):
-    srv = make_server(db, cfg, "127.0.0.1", port, admin_token=admin_token, cache_ttl=cache_ttl, photo_dir=photo_dir)
+def serve_in_thread(db, cfg, port=0, admin_token=None, cache_ttl=0, photo_dir=None, **kw):
+    srv = make_server(db, cfg, "127.0.0.1", port, admin_token=admin_token, cache_ttl=cache_ttl, photo_dir=photo_dir, **kw)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
