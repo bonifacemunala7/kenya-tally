@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Load test for the transmission side: every polling station reports, at once, over real HTTP.
 
-  python tools/loadtest.py --db rehearsal.db --tokens tokens.csv --election tx2027 [--procs 2] [--threads 32] [--limit N]
+  python tools/loadtest.py --db rehearsal.db --tokens tokens.csv --election tx2027 [--procs 2] [--threads 32] [--limit N] [--staged]
+
+--staged sends each station's seats one at a time, President first (six submissions per station), as agents will on the night.
 
 Use a COPY of a rehearsal database (manage.py rehearse) - this writes ~one submission per station.
 It starts the server as a separate process, has simulated agents fetch their form and send clean results
@@ -19,7 +21,7 @@ sys.path.insert(0, ROOT)
 
 
 def worker(args):
-    port, rows, nthreads, seed = args
+    port, rows, nthreads, seed, staged = args
     rnd = random.Random(seed)
     lat, sent, errs, statuses = [], {}, [], {}
     lock = threading.Lock()
@@ -54,19 +56,21 @@ def worker(args):
                     votes[0] += valid - sum(votes)
                     results[race["code"]] = {"votes": {str(i): v for i, v in zip(ids, votes)}, "rejected": rej}
                     mine[race["code"]] = mine.get(race["code"], 0) + valid
-                body = json.dumps({"idem": "lt-" + code.replace("/", "-"), "results": results})
-                t2 = time.perf_counter()
-                conn.request("POST", "/api/agent/submit", body=body, headers=h)
-                r = conn.getresponse(); out = json.loads(r.read())
-                t3 = time.perf_counter()
-                if r.status != 200:
-                    raise RuntimeError(f"submit {r.status} {out}")
-                with lock:
-                    lat.append((t1 - t0, t3 - t2))
-                    statuses[out.get("status")] = statuses.get(out.get("status"), 0) + 1
-                    if out.get("status") == "accepted":
-                        for k, v in mine.items():
-                            sent[k] = sent.get(k, 0) + v
+                batches = [[k] for k in results] if staged else [list(results)]      # staged: one seat per submission, in ballot order
+                for n, seats in enumerate(batches):
+                    body = json.dumps({"idem": f"lt-{code.replace('/', '-')}-{n}", "results": {k: results[k] for k in seats}})
+                    t2 = time.perf_counter()
+                    conn.request("POST", "/api/agent/submit", body=body, headers=h)
+                    r = conn.getresponse(); out = json.loads(r.read())
+                    t3 = time.perf_counter()
+                    if r.status != 200:
+                        raise RuntimeError(f"submit {r.status} {out}")
+                    with lock:
+                        lat.append((t1 - t0, t3 - t2))
+                        statuses[out.get("status")] = statuses.get(out.get("status"), 0) + 1
+                        if out.get("status") == "accepted":
+                            for k in seats:
+                                sent[k] = sent.get(k, 0) + mine[k]
             except Exception as e:                                     # noqa: BLE001 - a load test records everything
                 with lock:
                     errs.append(f"{code}: {e}")
@@ -92,6 +96,7 @@ def main():
     ap.add_argument("--db", required=True); ap.add_argument("--tokens", required=True); ap.add_argument("--election", default="tx2027")
     ap.add_argument("--procs", type=int, default=2); ap.add_argument("--threads", type=int, default=32)
     ap.add_argument("--limit", type=int, default=0); ap.add_argument("--port", type=int, default=8097)
+    ap.add_argument("--staged", action="store_true")
     a = ap.parse_args()
     with open(a.tokens, newline="") as f:
         rows = [(r["station_code"], r["token"]) for r in csv.DictReader(f)]
@@ -122,7 +127,7 @@ def main():
         pt = threading.Thread(target=poll); pt.start()
         t0 = time.perf_counter()
         with mp.Pool(a.procs) as pool:
-            outs = pool.map(worker, [(a.port, c, a.threads, i) for i, c in enumerate(chunks)])
+            outs = pool.map(worker, [(a.port, c, a.threads, i, a.staged) for i, c in enumerate(chunks)])
         wall = time.perf_counter() - t0
         stop.set(); pt.join()
         lat = [x for o in outs for x in o[0]]; errs = [e for o in outs for e in o[2]]
@@ -133,8 +138,8 @@ def main():
             for k, v in o[3].items():
                 statuses[k] = statuses.get(k, 0) + v
         n = len(lat)
-        print(f"\nfinished {n:,} of {len(rows):,} stations in {wall:.1f}s  ->  {n / wall:,.0f} stations/s "
-              f"(each = 1 form fetch + 1 submit)")
+        print(f"\nfinished {n:,} submissions from {len(rows):,} stations in {wall:.1f}s  ->  {n / wall:,.0f} submissions/s "
+              f"(each with a form fetch)")
         print(f"submit latency  p50 {pct([x[1] for x in lat], .5)*1000:.0f} ms   p95 {pct([x[1] for x in lat], .95)*1000:.0f} ms   "
               f"p99 {pct([x[1] for x in lat], .99)*1000:.0f} ms")
         print(f"form latency    p50 {pct([x[0] for x in lat], .5)*1000:.0f} ms   p95 {pct([x[0] for x in lat], .95)*1000:.0f} ms")
@@ -148,10 +153,15 @@ def main():
         ok = True
         time.sleep(2.5)                                                # public reads are cached for ~2 s
         live = get(a.port, "/api/live?election=" + a.election)
-        good = live["reporting"] == statuses.get("accepted", 0)
+        per = 6 if a.staged else 1
+        good = live["reporting"] == len(rows) and statuses.get("accepted", 0) == len(rows) * per
         print(f"\n[{'ok' if good else 'FAIL'}] /api/live reports {live['reporting']:,} of {live['stations_total']:,} stations "
               f"(accepted submissions sent: {statuses.get('accepted', 0):,}), held {live['held']}")
         ok &= good
+        for sd in live.get("seats", []):
+            g2 = sd["reporting"] == len(rows)
+            ok &= g2
+            print(f"[{'ok' if g2 else 'FAIL'}] {sd['name']:<34} stations counted {sd['reporting']:>7,}")
         got = {r["code"]: r["votes"] for r in get(a.port, "/api/summary?election=" + a.election)}
         for code in sorted(sent):
             g = got.get(code, 0)
@@ -165,8 +175,9 @@ def main():
     good, msg = transmit.verify_submissions(con)
     print(f"[{'ok' if good else 'FAIL'}] hash chain: {msg}")
     ok &= good
-    dup = con.execute("SELECT COUNT(*) FROM (SELECT agent_id FROM submissions GROUP BY agent_id HAVING COUNT(*)>1)").fetchone()[0]
-    print(f"[{'ok' if dup == 0 else 'FAIL'}] stations with more than one submission: {dup}")
+    per = 6 if a.staged else 1
+    dup = con.execute("SELECT COUNT(*) FROM (SELECT agent_id FROM submissions GROUP BY agent_id HAVING COUNT(*)>?)", (per,)).fetchone()[0]
+    print(f"[{'ok' if dup == 0 else 'FAIL'}] stations with more than {per} submission(s): {dup}")
     ok &= dup == 0 and not errs
     con.close()
     print("\nPASS" if ok else "\nFAILED")

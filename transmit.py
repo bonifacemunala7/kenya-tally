@@ -91,6 +91,45 @@ def import_stations(con, election, rows):
     return len(parsed), [dict(d) for d in diff]
 
 
+def check_stations(con, election, rows, big=1500):
+    """Look over a station list WITHOUT loading it. Returns {"rows", "errors": [...], "warnings": [...]}; load only when errors is empty.
+    errors stop an import; warnings are things worth checking against the source (nothing is guessed or corrected)."""
+    errors, warnings = [], []
+    if not con.execute("SELECT 1 FROM elections WHERE id=?", (election,)).fetchone():
+        return {"rows": 0, "errors": [f"unknown election '{election}'"], "warnings": []}
+    idx = core.Index(con, election)
+    seen, per_ward = {}, {}
+    for n, r in enumerate(rows, 2):
+        n = r.get("_line", n)
+        code, name = (r.get("station_code") or "").strip(), (r.get("station_name") or "").strip()
+        if not code or not name:
+            errors.append(f"line {n}: station_code and station_name are both required"); continue
+        if code in seen:
+            errors.append(f"line {n}: station_code '{code}' also on line {seen[code]}"); continue
+        seen[code] = n
+        try:
+            ward = idx.find("ward", (r.get("ward_code") or "").strip(), n)
+            reg = core.to_int(r.get("registered"), "registered", n)
+        except core.DataError as e:
+            errors.append(str(e)); continue
+        if reg == 0:
+            warnings.append(f"line {n}: {code} has 0 registered voters")
+        elif reg > big:
+            warnings.append(f"line {n}: {code} has {reg:,} registered voters, unusually many for one station: check the source")
+        per_ward[ward] = per_ward.get(ward, 0) + reg
+    for wid, total in per_ward.items():
+        w = con.execute("SELECT name, registered FROM regions WHERE id=?", (wid,)).fetchone()
+        if w["registered"] is not None and w["registered"] != total:
+            warnings.append(f"ward {w['name']}: stations add up to {total:,} but the ward figure is {w['registered']:,}")
+    missing = con.execute("""SELECT COUNT(*) n FROM regions w WHERE w.election_id=? AND w.level='ward'
+        AND NOT EXISTS (SELECT 1 FROM regions s WHERE s.parent_id=w.id AND s.level='station')""", (election,)).fetchone()["n"]
+    have_wards = len(per_ward)
+    total_wards = con.execute("SELECT COUNT(*) n FROM regions WHERE election_id=? AND level='ward'", (election,)).fetchone()["n"]
+    if total_wards and have_wards < total_wards:
+        warnings.append(f"{total_wards - have_wards} of {total_wards} wards have no station in this file")
+    return {"rows": len(rows), "errors": errors, "warnings": warnings}
+
+
 def import_stations_file(con, election, path):
     return import_stations(con, election, core.read_csv(path, ["station_code", "station_name", "ward_code", "registered"]))
 
@@ -151,12 +190,20 @@ def issue_agents(con, election, roster=None):
     return out
 
 
-def agent_for_token(con, token):
+def agent_for_token(con, token, station_code_ok=False):
+    """station_code_ok is for the no-login TEST MODE only: a station's code (e.g. 0001-001) then works in place of the secret code."""
     if not token or len(token) > 100:
         raise AuthError("wrong or missing agent token")
-    row = con.execute("""SELECT a.id, a.election_id, a.station_id, a.name AS agent_name, r.code AS scode, r.name AS sname,
+    q = """SELECT a.id, a.election_id, a.station_id, a.name AS agent_name, r.code AS scode, r.name AS sname,
         r.registered AS sreg, r.path AS spath FROM agents a JOIN regions r ON r.id=a.station_id
-        WHERE a.token_hash=? AND a.active=1""", (_sha(token),)).fetchone()
+        WHERE %s AND a.active=1 %s"""
+    row = con.execute(q % ("a.token_hash=?", ""), (_sha(token),)).fetchone()
+    if not row:
+        sess = con.execute("SELECT agent_id FROM agent_sessions WHERE token_hash=? AND expires_at>?", (_sha(token), _now())).fetchone()
+        if sess:
+            row = con.execute(q % ("a.id=?", ""), (sess["agent_id"],)).fetchone()
+    if not row and station_code_ok:
+        row = con.execute(q % ("r.code=?", "ORDER BY a.election_id DESC, a.id LIMIT 1"), (token.strip(),)).fetchone()
     if not row:
         raise AuthError("wrong or missing agent token")
     return row
@@ -216,12 +263,18 @@ def form(con, agent):
     last = con.execute("SELECT id, status, reasons, received_at, payload FROM submissions WHERE agent_id=? ORDER BY id DESC LIMIT 1",
                        (agent["id"],)).fetchone()
     kind = con.execute("SELECT kind FROM elections WHERE id=?", (agent["election_id"],)).fetchone()
+    seats = {}                                                    # latest submission per seat from anyone at this station
+    for r in con.execute("SELECT id, status, reasons, received_at, payload FROM submissions WHERE station_id=? ORDER BY id", (agent["station_id"],)):
+        for seat, d in json.loads(r["payload"]).items():
+            seats[seat] = {"id": r["id"], "status": r["status"], "received_at": r["received_at"], "numbers": d,
+                           "reasons": [x["text"] for x in json.loads(r["reasons"])]}
     return {
         "election": agent["election_id"],
         "kind": kind["kind"] if kind else "",
         "station": {"code": agent["scode"], "name": agent["sname"], "registered": agent["sreg"], "ward": anc.get("ward"),
                     "constituency": anc.get("constituency"), "county": anc.get("county")},
         "agent": agent["agent_name"],
+        "seats": seats,
         "races": [{"code": c, "name": n, "candidates": cands} for c, n, cands in _station_races(con, agent) if cands],
         "last": ({"id": last["id"], "status": last["status"], "received_at": last["received_at"],
                   "reasons": [r["text"] for r in json.loads(last["reasons"])], "results": json.loads(last["payload"])}
@@ -248,14 +301,15 @@ def _canonical(races, results):
     if not isinstance(results, dict):
         raise core.DataError("results must be an object with one entry per seat")
     active = {c: (n, cands) for c, n, cands in races if cands}
-    missing = [n for c, (n, _) in active.items() if c not in results]
-    if missing:
-        raise core.DataError("missing results for: " + ", ".join(missing))
     extra = [c for c in results if c not in active]
     if extra:
         raise core.DataError("not a seat at this station: " + ", ".join(map(str, extra)))
+    if not results:
+        raise core.DataError("send the numbers for at least one seat (President first)")
     out = {}
-    for code, (name, cands) in active.items():
+    for code, (name, cands) in active.items():          # in ballot order; any subset of seats may be sent, one seat at a time is normal
+        if code not in results:
+            continue
         r = results[code]
         if not isinstance(r, dict) or not isinstance(r.get("votes"), dict):
             raise core.DataError(f"{name}: send a count for every candidate")
@@ -267,8 +321,9 @@ def _canonical(races, results):
     return out
 
 
-def _assess(canon, names, registered):
-    """Reasons to hold a submission (and notes that do not hold it)."""
+def _assess(canon, names, registered, others=None):
+    """Reasons to hold a submission (and notes that do not hold it). `others`: ballots already counted at this station for seats not in this
+    submission, so seats sent one at a time are still compared with each other."""
     reasons, cast = [], {}
     for code, r in canon.items():
         valid = sum(r["votes"].values())
@@ -290,6 +345,7 @@ def _assess(canon, names, registered):
                             "text": f"{n}: one candidate has {100 * max(r['votes'].values()) / valid:.1f}% of {valid:,} valid votes"})
         if total == 0 and registered and registered >= 100:
             reasons.append({"code": "no_votes", "hold": True, "text": f"{n}: no ballots recorded at a station with {registered:,} voters"})
+    cast = dict(others or {}, **cast)
     if len(cast) > 1:
         hi, lo = max(cast.values()), min(cast.values())
         if hi >= 20 and hi - lo > SEAT_SPREAD * hi:
@@ -322,14 +378,34 @@ def _event(con, election, sub_id, station_id, event, actor="", note=""):
                 (_now(), election, sub_id, station_id, event, actor, note))
 
 
+def effective(con, station_id):
+    """{seat: {"votes", "rejected", "sub"}}: what is counted now at a station. A seat sent again replaces the earlier numbers for
+    that seat only, so the latest accepted submission containing a seat is the one that stands."""
+    out = {}
+    for r in con.execute("SELECT id, payload FROM submissions WHERE station_id=? AND status='accepted' ORDER BY id", (station_id,)):
+        for seat, d in json.loads(r["payload"]).items():
+            out[seat] = dict(d, sub=r["id"])
+    return out
+
+
+def merged_payloads(con, election, prefix="/"):
+    """station_id -> {seat: {"votes", "rejected"}} for every station under a path prefix (counted numbers only)."""
+    out = {}
+    for r in con.execute("SELECT s.station_id, s.payload FROM submissions s JOIN regions g ON g.id=s.station_id "
+                         "WHERE s.election_id=? AND s.status='accepted' AND g.path LIKE ? ORDER BY s.id", (election, prefix + "%")):
+        out.setdefault(r["station_id"], {}).update(json.loads(r["payload"]))
+    return out
+
+
 def _accept(con, election, station_id, registered, sub_id, phash, canon, actor, note=""):
-    """Count a submission: write the numbers and retire any earlier, different numbers for this station."""
+    """Count a submission: write the numbers, and retire an earlier counted submission only when every seat in it is replaced."""
     _apply(con, election, station_id, registered, canon)
     con.execute("UPDATE submissions SET status='accepted' WHERE id=?", (sub_id,))
-    for old in con.execute("SELECT id FROM submissions WHERE station_id=? AND status='accepted' AND payload_hash!=? AND id!=?",
-                           (station_id, phash, sub_id)).fetchall():
-        con.execute("UPDATE submissions SET status='superseded' WHERE id=?", (old["id"],))
-        _event(con, election, old["id"], station_id, "superseded", actor, f"replaced by submission {sub_id}")
+    for old in con.execute("SELECT id, payload FROM submissions WHERE station_id=? AND status='accepted' AND id!=?",
+                           (station_id, sub_id)).fetchall():
+        if set(json.loads(old["payload"])) <= set(canon):
+            con.execute("UPDATE submissions SET status='superseded' WHERE id=?", (old["id"],))
+            _event(con, election, old["id"], station_id, "superseded", actor, f"replaced by submission {sub_id}")
     _event(con, election, sub_id, station_id, "accepted", actor, note)
 
 
@@ -393,17 +469,33 @@ def submit(con, agent, body, photo=None):
         return _result(con, same["id"], duplicate=True)
 
     election, station, registered = agent["election_id"], agent["station_id"], agent["sreg"]
-    reasons = _assess(canon, names, registered)
-    current = con.execute("SELECT id, payload_hash FROM submissions WHERE station_id=? AND status='accepted' "
-                          "ORDER BY id DESC LIMIT 1", (station,)).fetchone()
-    if current and current["payload_hash"] != phash:
+    others = {r["race"]: r["valid"] + r["rejected"] for r in con.execute(
+        "SELECT race, valid, rejected FROM contest_status WHERE region_id=?", (station,)) if r["race"] not in canon}
+    reasons = _assess(canon, names, registered, others)
+    now = effective(con, station)
+    changed = [names[c] for c, r in canon.items() if c in now and (now[c]["votes"] != r["votes"] or now[c]["rejected"] != r["rejected"])]
+    if changed:
         reasons.append({"code": "changed_after_accept", "hold": True,
-                        "text": "different numbers from the ones already counted for this station"})
+                        "text": "different numbers from the ones already counted for this station: " + ", ".join(changed)})
+    sent = set(canon)                                            # pecking order: President, then Governor, Senator, ...
+    for r in con.execute("SELECT payload FROM submissions WHERE station_id=? AND status IN ('accepted','held','superseded')", (station,)):
+        sent |= set(json.loads(r["payload"]))
+    order = [c for c, _n, cl in races if cl]
+    skipped = []
+    for code in canon:
+        before = [names[c] for c in order[:order.index(code)] if c not in sent]
+        if before:
+            skipped.append(f"{names[code]} before {before[0]}")
+    if skipped:
+        reasons.append({"code": "out_of_order", "hold": False, "text": "sent out of order: " + "; ".join(skipped)})
     if con.execute("SELECT 1 FROM watch_stations WHERE election_id=? AND station_id=?", (election, station)).fetchone():
         reasons.append({"code": "critical_station", "hold": True,
                         "text": "close-contest station: needs a second agent with the same numbers, or a reviewer"})
-    if body.get("via") == "sms":
-        reasons.append({"code": "sms", "hold": False, "text": "sent by text message (identified by phone number only)"})
+    if body.get("via") == "callcentre":
+        reasons.append({"code": "callcentre", "hold": False, "text": "entered by call-centre clerk " + str(body.get("clerk", ""))[:60] + " from what the agent read out"})
+    if body.get("via") in ("sms", "ussd"):
+        reasons.append({"code": body["via"], "hold": False,
+                        "text": ("sent by text message" if body["via"] == "sms" else "sent by USSD menu") + " (identified by phone number only)"})
     if photo is None:
         reasons.append({"code": "no_photo", "hold": False, "text": "no photo of the signed form was attached"})
 
@@ -444,11 +536,7 @@ def submit(con, agent, body, photo=None):
 
 
 # --------------------------------------------------------------------------- reviewers
-def held(con, election, limit=100):
-    subs = con.execute("""SELECT s.id, s.received_at, s.payload, s.reasons, s.photo_path, s.station_id, r.name AS station,
-        r.code AS scode, r.registered, a.name AS agent FROM submissions s JOIN regions r ON r.id=s.station_id
-        JOIN agents a ON a.id=s.agent_id WHERE s.election_id=? AND s.status='held' ORDER BY s.id LIMIT ?""",
-                       (election, limit)).fetchall()
+def _cards(con, election, subs, all_reasons=False):
     ids = {int(c) for s in subs for r in json.loads(s["payload"]).values() for c in r["votes"]}
     cands = {r["id"]: r for r in con.execute("SELECT id, name, party FROM candidates WHERE id IN (%s)" % ",".join("?" * len(ids)),
                                              list(ids))} if ids else {}
@@ -456,13 +544,44 @@ def held(con, election, limit=100):
     out = []
     for s in subs:
         payload = json.loads(s["payload"])
-        out.append({"id": s["id"], "received_at": s["received_at"], "station": s["station"], "station_code": s["scode"],
-                    "registered": s["registered"], "agent": s["agent"], "has_photo": bool(s["photo_path"]),
-                    "reasons": [x["text"] for x in json.loads(s["reasons"]) if x["hold"]],
+        out.append({"id": s["id"], "received_at": s["received_at"], "status": s["status"], "station": s["station"], "station_code": s["scode"],
+                    "ward": s["ward"], "registered": s["registered"], "agent": s["agent"], "has_photo": bool(s["photo_path"]),
+                    "reasons": [x["text"] for x in json.loads(s["reasons"]) if all_reasons or x["hold"]],
                     "results": [{"race": names.get(code, code), "rejected": r["rejected"],
                                  "candidates": [{"name": cands[int(i)]["name"], "party": cands[int(i)]["party"], "votes": v}
                                                 for i, v in r["votes"].items()]} for code, r in payload.items()]})
     return out
+
+
+_SUBQ = """SELECT s.id, s.received_at, s.status, s.payload, s.reasons, s.photo_path, s.station_id, r.name AS station,
+        r.code AS scode, r.registered, a.name AS agent, w.name AS ward FROM submissions s JOIN regions r ON r.id=s.station_id
+        JOIN agents a ON a.id=s.agent_id LEFT JOIN regions w ON w.id=r.parent_id WHERE s.election_id=?"""
+
+
+def held(con, election, limit=100):
+    subs = con.execute(_SUBQ + " AND s.status='held' ORDER BY s.id LIMIT ?", (election, limit)).fetchall()
+    return _cards(con, election, subs)
+
+
+def recent(con, election, status=None, find="", limit=30, before=0):
+    """Newest first, any status, for the reviewer to look back over what has been sent. status: held|accepted|rejected|superseded|None=all.
+    find: part of a station name or code. before: an entry id, to page back from."""
+    if status not in (None, "", "held", "accepted", "rejected", "superseded"):
+        raise core.DataError("unknown status")
+    q, args = _SUBQ, [election]
+    if status:
+        q += " AND s.status=?"; args.append(status)
+    find = (find or "").strip()[:60]
+    if find:
+        q += " AND (r.name LIKE ? ESCAPE '\\' OR r.code LIKE ? ESCAPE '\\')"
+        like = "%" + find.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        args += [like, like]
+    if before:
+        q += " AND s.id<?"; args.append(int(before))
+    limit = max(1, min(int(limit), 100))
+    subs = con.execute(q + " ORDER BY s.id DESC LIMIT ?", args + [limit + 1]).fetchall()
+    more = len(subs) > limit
+    return {"items": _cards(con, election, subs[:limit], all_reasons=True), "more": more}
 
 
 def review(con, sub_id, decision, actor="reviewer", note="", photo_checked=None):
@@ -492,6 +611,43 @@ def review(con, sub_id, decision, actor="reviewer", note="", photo_checked=None)
         con.rollback()
         raise
     return {"ok": True, "status": "accepted" if decision == "approve" else "rejected"}
+
+
+def unaccept(con, sub_id, actor, note):
+    """Pull a COUNTED submission back (a reviewer approved or the checks passed something wrong). The entry becomes 'rejected';
+    any earlier entry it had replaced is counted again; the station's numbers are rebuilt from what then stands; the reason
+    and the person are recorded. Nothing is deleted."""
+    note = " ".join((note or "").split())
+    if len(note) < 3:
+        raise core.DataError("give the reason for pulling this back (it is recorded)")
+    s = con.execute("SELECT id, election_id, station_id, status FROM submissions WHERE id=?", (sub_id,)).fetchone()
+    if not s:
+        raise core.DataError("unknown submission")
+    if s["status"] != "accepted":
+        raise core.DataError(f"only a counted entry can be pulled back; this one is {s['status']}")
+    try:
+        con.execute("UPDATE submissions SET status='rejected' WHERE id=?", (sub_id,))
+        _event(con, s["election_id"], sub_id, s["station_id"], "unaccepted", actor, note)
+        for ev in con.execute("SELECT submission_id FROM tx_events WHERE election_id=? AND station_id=? AND event='superseded' AND note=?",
+                              (s["election_id"], s["station_id"], f"replaced by submission {sub_id}")).fetchall():
+            con.execute("UPDATE submissions SET status='accepted' WHERE id=? AND status='superseded'", (ev["submission_id"],))
+            _event(con, s["election_id"], ev["submission_id"], s["station_id"], "reinstated", actor, f"submission {sub_id} was pulled back")
+        _rebuild_station(con, s["election_id"], s["station_id"])
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
+    return {"ok": True, "status": "rejected"}
+
+
+def _rebuild_station(con, election, station_id):
+    """Rewrite a station's counted numbers from the submissions that now stand (none: the station has no numbers)."""
+    reg = con.execute("SELECT registered FROM regions WHERE id=?", (station_id,)).fetchone()["registered"]
+    con.execute("DELETE FROM results WHERE region_id=?", (station_id,))
+    con.execute("DELETE FROM contest_status WHERE region_id=?", (station_id,))
+    eff = effective(con, station_id)
+    if eff:
+        _apply(con, election, station_id, reg, {seat: {"votes": d["votes"], "rejected": d["rejected"]} for seat, d in eff.items()})
 
 
 # --------------------------------------------------------------------------- progress
@@ -524,7 +680,12 @@ def live(con, election):
         (election,))}
     held_n = con.execute("SELECT COUNT(DISTINCT station_id) FROM submissions WHERE election_id=? AND status='held'", (election,)).fetchone()[0]
     total, got = sum(totals.values()), sum(reporting.values())
-    return {"election": election, "version": version, "stations_total": total, "reporting": got, "held": held_n,
+    per_seat = {r["race"]: r["n"] for r in con.execute(
+        "SELECT c.race, COUNT(*) n FROM contest_status c JOIN regions g ON g.id=c.region_id WHERE g.election_id=? AND g.level='station' GROUP BY c.race",
+        (election,))}
+    seats = [{"code": r["code"], "name": r["name"], "reporting": per_seat.get(r["code"], 0)}
+             for r in con.execute("SELECT code, name FROM races WHERE election_id=? ORDER BY ord", (election,))]
+    return {"election": election, "version": version, "stations_total": total, "reporting": got, "held": held_n, "seats": seats,
             "percent": round(100.0 * got / total, 2) if total else None,
             "counties": [{"id": i, "name": counties[i], "total": totals[i], "reporting": reporting.get(i, 0)}
                          for i in sorted(counties, key=lambda k: counties[k])]}

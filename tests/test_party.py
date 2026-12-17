@@ -90,6 +90,17 @@ class TestSms(Base):
         self.assertTrue(any(x["code"] == "sms" for x in flagged))
         self.assertEqual(self.con.execute("SELECT COUNT(*) FROM sms_log").fetchone()[0], 3)
 
+    def test_seat_by_seat_in_order(self):
+        r = self.text("KT P=50,40,2")
+        self.assertTrue(r.startswith("OK #"), r)
+        self.assertIn("Still to send: G S W M C", r)
+        self.assertEqual([c["votes"] for c in core.view(self.con, "t27", "president")["candidates"]], [50, 40])
+        r = self.text("KT G=50,40,2")
+        self.assertIn("Still to send: S W M C", r)
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM submissions WHERE status='accepted'").fetchone()[0], 2)
+        flagged = [json.loads(x[0]) for x in self.con.execute("SELECT reasons FROM submissions")]
+        self.assertFalse(any(y["code"] == "out_of_order" for f in flagged for y in f))
+
     def test_station_code_form_and_lowercase(self):
         r = self.text("kt s3 p=50,40,2 g=50,40,2 s=50,40,2 w=50,40,2 m=50,40,2 c=50,40,2")
         self.assertTrue(r.startswith("OK #"), r)
@@ -97,7 +108,6 @@ class TestSms(Base):
     def test_refusals_store_nothing(self):
         for body, want in (("hello", "Start with KT"),
                            ("KT P=50,40", "send 2 candidate counts"),
-                           ("KT P=50,40,2", "Missing seat"),
                            ("KT Z=1,2,3", "not a seat"),
                            ("KT S1X P=1,1,0 G=1,1,0 S=1,1,0 W=1,1,0 M=1,1,0 C=1,1,0", "registered to S3")):
             self.assertIn(want, self.text(body), body)
@@ -353,6 +363,13 @@ class TestPartyHTTP(Base):
         self.assertEqual((d["sms"]["enabled"], d["sms"]["number"]), (True, "22222"))
         self.assertTrue(d["sms"]["example"].startswith("KT P=0,0,0"))
 
+    def test_recent_route_is_admin_only(self):
+        self.assertEqual(self.call("GET", "/api/admin/recent?election=t27")[0], 401)
+        self.assertEqual(self.call("GET", "/api/admin/recent?election=t27", token=self.viewer)[0], 401)
+        c, d = self.call("GET", "/api/admin/recent?election=t27&status=accepted", token="admin-secret-token")
+        self.assertEqual((c, d["items"]), (200, []))
+        self.assertEqual(self.call("GET", "/api/admin/recent?election=t27&status=zzz", token="admin-secret-token")[0], 400)
+
     def test_reviewer_must_give_name(self):
         photo = base64.b64encode(JPEG).decode()
         res = {r["code"]: {"votes": {str(c["id"]): v for c, v in zip(r["candidates"], (400, 200))}, "rejected": 1}
@@ -365,6 +382,69 @@ class TestPartyHTTP(Base):
         self.assertEqual(c, 400)
         self.assertIn("photo", d["error"])
         self.assertEqual(self.call("POST", "/api/admin/review", {"id": out["id"], "decision": "approve", "reviewer": "Jane W", "photo_checked": True}, adm)[0], 200)
+
+
+class TestOpenTestMode(Base):
+    """--no-login: every login off, for trying the system out on one device."""
+
+    def setUp(self):
+        super().setUp()
+        self.rate = transmit.RATE_MAX
+        self.srv = server.serve_in_thread(self.db, CFG, party_name="Linda Mwananchi Movement", party_code="P1", open_test=True,
+                                          photo_dir=os.path.join(self.dir.name, "up"))
+        self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
+
+    def tearDown(self):
+        self.srv.shutdown(); self.srv.server_close()
+        transmit.RATE_MAX = self.rate
+        super().tearDown()
+
+    call = TestPartyHTTP.call
+
+    def test_everything_opens_without_a_login(self):
+        for path in ("/api/summary?election=t27", "/api/live?election=t27", "/api/elections", "/api/command/silent?election=t27",
+                     "/api/command/standing?election=t27", "/api/admin/held?election=t27", "/api/admin/recent?election=t27"):
+            self.assertEqual(self.call("GET", path)[0], 200, path)
+        cfg = self.call("GET", "/api/config")[1]
+        self.assertTrue(cfg["test_mode"])
+        self.assertFalse(cfg["party"]["private"])
+
+    def test_agent_page_takes_a_station_code(self):
+        self.assertEqual(self.call("GET", "/api/agent/form", token="S1")[1]["station"]["code"], "S1")
+        races = self.call("GET", "/api/agent/form", token="S1")[1]["races"]
+        res = {races[0]["code"]: {"votes": {str(c["id"]): 30 for c in races[0]["candidates"]}, "rejected": 1}}
+        self.assertEqual(self.call("POST", "/api/agent/submit", {"idem": "test-0001", "results": res}, "S1")[1]["status"], "accepted")
+        self.assertEqual(self.call("GET", "/api/agent/form", token="NOPE")[0], 401)       # still has to be a real station
+
+    def test_reviewing_needs_no_token_or_name(self):
+        out = self.call("POST", "/api/agent/submit", {"idem": "test-0002", "results": {
+            r["code"]: {"votes": {str(c["id"]): 400 for c in r["candidates"]}, "rejected": 1}
+            for r in self.call("GET", "/api/agent/form", token="S1")[1]["races"]}}, "S1")[1]
+        self.assertEqual(out["status"], "held")
+        c, d = self.call("POST", "/api/admin/review", {"id": out["id"], "decision": "reject"})
+        self.assertEqual((c, d["status"]), (200, "rejected"))
+        self.assertEqual(self.con.execute("SELECT actor FROM tx_events WHERE event='rejected'").fetchone()[0], "reviewer: tester")
+
+    def test_no_rate_limit(self):
+        self.assertGreater(transmit.RATE_MAX, 1000)
+
+    def test_only_on_this_device(self):
+        with self.assertRaises(RuntimeError):
+            server.make_server(self.db, CFG, "0.0.0.0", 0, open_test=True)
+
+    def test_normal_server_unaffected(self):
+        srv = server.serve_in_thread(self.db, CFG, admin_token="a" * 12)
+        try:
+            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            req = urllib.request.Request(base + "/api/agent/form", headers={"Authorization": "Bearer S1"})
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                urllib.request.urlopen(req)
+            self.assertEqual(cm.exception.code, 401)                  # a station code is not a login outside test mode
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                urllib.request.urlopen(base + "/api/admin/held?election=t27")
+            self.assertEqual(cm.exception.code, 401)
+        finally:
+            srv.shutdown(); srv.server_close()
 
 
 class TestSmsDisabled(Base):

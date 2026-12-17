@@ -123,9 +123,10 @@ def silent(con, election, scope="", county=None, limit=200):
     """Stations with no counted result yet, with the agent to chase; plus a count per county."""
     prefix = _prefix(scope)
     names = _names(con, election)
-    counted = {r["station_id"] for r in con.execute(
-        "SELECT DISTINCT s.station_id FROM submissions s JOIN regions r ON r.id=s.station_id WHERE s.election_id=? AND s.status='accepted' AND r.path LIKE ?",
-        (election, prefix))}
+    first = _first_national_race(con, election)                  # pecking order: a station has "reported" once the first seat is counted
+    counted = {r["region_id"] for r in con.execute(
+        "SELECT c.region_id FROM contest_status c JOIN regions r ON r.id=c.region_id WHERE c.race=? AND r.election_id=? AND r.level='station' AND r.path LIKE ?",
+        (first["code"] if first else "", election, prefix))}
     held = {r["station_id"] for r in con.execute(
         "SELECT DISTINCT s.station_id FROM submissions s JOIN regions r ON r.id=s.station_id WHERE s.election_id=? AND s.status='held' AND r.path LIKE ?",
         (election, prefix))}
@@ -157,7 +158,7 @@ def silent(con, election, scope="", county=None, limit=200):
             rows.append({"station_code": r["code"], "station": r["name"], "registered": r["registered"],
                          "ward": names.get(int(ids[3])), "constituency": names.get(int(ids[2])), "county": names.get(cid),
                          "agent": a["name"] if a else "", "phone": a["phone"] if a else "", "held": r["id"] in held})
-    return {"silent": total_silent, "stations": sum(v[0] for v in per_county.values()),
+    return {"seat": first["name"] if first else None, "silent": total_silent, "stations": sum(v[0] for v in per_county.values()),
             "counties": sorted(({"county": names.get(k), "stations": v[0], "reporting": v[1], "silent": v[0] - v[1]}
                                 for k, v in per_county.items()), key=lambda x: -x["silent"]),
             "list": rows, "list_truncated": total_silent > len(rows) and not cpath}
@@ -294,10 +295,7 @@ def import_official(con, election, rows, source):
 def compare(con, election, scope="", limit=100):
     """Our counted numbers against the official forms, station by station."""
     prefix = _prefix(scope)
-    ours = {}
-    for r in con.execute("SELECT s.station_id, s.payload FROM submissions s JOIN regions r ON r.id=s.station_id "
-                         "WHERE s.election_id=? AND s.status='accepted' AND r.path LIKE ?", (election, prefix)):
-        ours[r["station_id"]] = json.loads(r["payload"])
+    ours = transmit.merged_payloads(con, election, scope or "/")
     off = defaultdict(dict)
     for r in con.execute("SELECT o.station_id, o.race, o.payload FROM official_forms o JOIN regions r ON r.id=o.station_id "
                          "WHERE o.election_id=? AND r.path LIKE ?", (election, prefix)):
@@ -309,16 +307,19 @@ def compare(con, election, scope="", limit=100):
         mine = ours.get(sid)
         if not mine:
             continue
-        diffs = []
+        diffs, looked = [], 0
         for race, f in forms.items():
             m = mine.get(race)
             if not m:
-                diffs.append((race, "all", None, None)); continue
+                continue                                         # that seat has not been sent yet: not a difference
+            looked += 1
             for cid, v in f["votes"].items():
                 if m["votes"].get(cid) != v:
                     diffs.append((race, cid, m["votes"].get(cid), v))
             if f["rejected"] is not None and m["rejected"] != f["rejected"]:
                 diffs.append((race, "rejected", m["rejected"], f["rejected"]))
+        if not looked:
+            continue
         if diffs:
             differ += 1
             if len(items) < limit:
@@ -412,12 +413,13 @@ def dispute_pack(con, election, ref, out_path, photo_dir):
           s["payload_hash"], s["photo_sha256"] or "", s["prev_hash"], s["hash"]] for s in subs])
     cn = {r["id"]: (r["name"], r["party"]) for r in con.execute("SELECT id, name, party FROM candidates WHERE election_id=?", (election,))}
     rows = []
-    for s in con.execute("SELECT s.station_id, s.payload, r.code FROM submissions s JOIN regions r ON r.id=s.station_id "
-                         "WHERE s.election_id=? AND s.status='accepted' AND r.path LIKE ? ORDER BY r.code", (election, prefix)):
-        for race, f in json.loads(s["payload"]).items():
+    scodes = {r["id"]: r["code"] for r in con.execute("SELECT id, code FROM regions WHERE election_id=? AND level='station' AND path LIKE ?", (election, prefix))}
+    merged = transmit.merged_payloads(con, election, reg["path"])
+    for sid in sorted(merged, key=lambda i: scodes.get(i, "")):
+        for race, f in merged[sid].items():
             for cid, v in f["votes"].items():
-                rows.append([s["code"], race, cn.get(int(cid), ("?", ""))[0], cn.get(int(cid), ("", ""))[1], v])
-            rows.append([s["code"], race, "REJECTED BALLOTS", "", f["rejected"]])
+                rows.append([scodes[sid], race, cn.get(int(cid), ("?", ""))[0], cn.get(int(cid), ("", ""))[1], v])
+            rows.append([scodes[sid], race, "REJECTED BALLOTS", "", f["rejected"]])
     files["counted_numbers.csv"] = csv_of(["station_code", "seat", "candidate", "party", "votes"], rows)
     files["audit_events.csv"] = csv_of(
         ["time_utc", "submission_id", "station_code", "event", "by", "note"],

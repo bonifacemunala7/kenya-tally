@@ -31,7 +31,7 @@ def connect(path):
     return con
 
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 def init_db(con):

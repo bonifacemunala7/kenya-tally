@@ -93,3 +93,14 @@ $("#go").addEventListener("click", async () => {
   setInterval(() => { silent($("#cty") ? $("#cty").value : ""); alerts(); compare(); standing(); }, 30000);
 });
 fetch("/api/elections").then(r => r.json()).then(els => $("#elist").replaceChildren(...els.map(e => el("option", { value: e.id }, e.name)))).catch(() => {});
+
+/* Fill in the election so it cannot be left blank: the server's default if it exists, otherwise the only/first one. */
+(async () => {
+  try {
+    const cfg = await (await fetch("/api/config")).json();
+    const els = await (await fetch("/api/elections", { headers: typeof auth === "function" ? auth() : {} })).json().catch(() => []);
+    const ids = Array.isArray(els) ? els.map(e => e.id) : [];
+    const pick = ids.includes(cfg.default_election) ? cfg.default_election : (ids[0] || cfg.default_election || "");
+    if (pick && !$("#eid").value) $("#eid").value = pick;
+  } catch (e) { /* leave it for the person to type */ }
+})();

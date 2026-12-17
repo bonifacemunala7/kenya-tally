@@ -233,10 +233,14 @@ async function pollLive() {
     if (!st.election) return;
     const l = await api("live", { election: st.election });
     if (!l.stations_total) { box.hidden = true; return; }
-    const pct = l.percent || 0, bucket = Math.min(100, Math.round(pct / 5) * 5);
+    const head = (l.seats || [])[0];                       // seats are sent in order, President first: the bar follows the first seat
+    const got = head ? head.reporting : l.reporting;
+    const pct = l.stations_total ? Math.round(1000 * got / l.stations_total) / 10 : 0, bucket = Math.min(100, Math.round(pct / 5) * 5);
+    const rest = (l.seats || []).slice(1).filter(x => x.reporting);
     box.replaceChildren(h("span", { class: "pulse", "aria-hidden": "true" }), h("b", {}, "Live"),
-      h("span", {}, `${l.reporting.toLocaleString()} of ${l.stations_total.toLocaleString()} polling stations reporting (${pct}%)`),
+      h("span", {}, `${got.toLocaleString()} of ${l.stations_total.toLocaleString()} polling stations reporting${head ? " " + head.name : ""} (${pct}%)`),
       h("span", { class: "meter", role: "img", "aria-label": pct + " percent of stations reporting" }, h("i", { class: "w" + bucket })),
+      rest.length ? h("small", { class: "seatsline" }, rest.map(x => `${x.name} ${x.reporting.toLocaleString()}`).join(" · ")) : "",
       l.held ? h("small", {}, `${l.held.toLocaleString()} held for review`) : "");
     box.hidden = false;
     const changed = LIVE_ELECTION === st.election && LIVE_VERSION !== null && LIVE_VERSION !== l.version;

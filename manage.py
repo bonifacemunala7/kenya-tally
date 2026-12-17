@@ -11,9 +11,12 @@
   python manage.py backup [folder]        consistent copy of the database (safe while serving)
   python manage.py stations ke2027 stations.csv     load polling stations (station_code, station_name, ward_code, registered)
   python manage.py agents ke2027 tokens.csv [--roster roster.csv]   create one login token per station; writes them ONCE
+  python manage.py check-stations ELECTION stations.csv               look a station list over before loading (loads nothing)
+  python manage.py staff ELECTION NAME [--role reviewer|clerk] [--revoke]   a personal code for a reviewer or call-centre clerk
+  python manage.py links ELECTION roster.csv out.csv --base URL       issue agents and write ready-to-send links/WhatsApp messages
   python manage.py rehearse [tx2027]      simulated election with ~55,000 stations and agents, for testing transmission
   python manage.py verify-tx              check the hash chain over every submission ever received
-  python manage.py serve [--port 8080] [--host 127.0.0.1]
+  python manage.py serve [--port 8080] [--host 127.0.0.1] [--no-login]     (--no-login: TEST MODE, no logins, this device only)
       set KT_ADMIN_TOKEN=<long secret> before serve to enable the upload page at /admin.html
 
 Party (parallel tally) tools:
@@ -139,6 +142,60 @@ def cmd_stations(a):
               f"{diff[0]['name']}: ward {diff[0]['ward_reg']:,} vs stations {diff[0]['stations_reg']:,}")
 
 
+def cmd_check_stations(a):
+    con, _ = open_db(a)
+    rep = transmit.check_stations(con, a.election, core.read_csv(a.file, ["station_code", "station_name", "ward_code", "registered"]))
+    print(f"{rep['rows']} rows read. {len(rep['errors'])} problems that stop an import, {len(rep['warnings'])} things to check.")
+    for e in rep["errors"][:40]:
+        print("  PROBLEM:", e)
+    for w in rep["warnings"][:40]:
+        print("  check:  ", w)
+    if len(rep["errors"]) + len(rep["warnings"]) > 80:
+        print("  ... (first 40 of each shown)")
+    print("Nothing was loaded." + (" Fix the problems, then run `stations`." if rep["errors"] else " No blocking problems: run `stations` to load."))
+    sys.exit(1 if rep["errors"] else 0)
+
+
+def cmd_staff(a):
+    import access
+    con, _ = open_db(a)
+    try:
+        if a.revoke:
+            access.revoke_staff(con, a.election, a.name)
+            print(f"{a.name}: code switched off")
+            return
+        tok = access.issue_staff(con, a.election, a.name, a.role)
+    except core.DataError as e:
+        sys.exit(str(e))
+    page = "/review.html" if a.role == "reviewer" else "/callcentre.html"
+    print(f"{a.role} code for {a.name}: {tok}\nShown once; only a hash is stored. Send it privately. Used at {page}.")
+
+
+def cmd_links(a):
+    """Issue agents from a roster and write a file of ready-to-send messages (one link per agent, opening the page already signed in)."""
+    import csv
+    import urllib.parse
+    con, _ = open_db(a)
+    roster = core.read_csv(a.roster, ["station_code"])
+    phones = {(r.get("station_code") or "").strip(): transmit.norm_phone(r.get("phone")) for r in roster}
+    try:
+        tokens = transmit.issue_agents(con, a.election, roster)
+    except core.DataError as e:
+        sys.exit(str(e))
+    base = a.base.rstrip("/")
+    with open(a.out, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["station_code", "station_name", "agent_name", "phone", "link", "whatsapp_link", "message"])
+        for code, sname, name, tok in tokens:
+            link = f"{base}/agent.html#{tok}"
+            msg = (f"Hello {name or 'agent'}. You are the agent for {sname} ({code}). Open this link on your phone to send results; "
+                   f"it signs you in. Keep it private: {link}")
+            ph = phones.get(code, "")
+            w.writerow([code, sname, name, ph, link, f"https://wa.me/{ph}?text={urllib.parse.quote(msg)}" if ph else "", msg])
+    os.chmod(a.out, 0o600)
+    print(f"wrote {len(tokens)} links to {a.out}. Each link IS that agent's secret: send each only to its own agent, then delete the file.")
+
+
 def _write_tokens(path, tokens):
     import csv
     with open(path, "w", newline="", encoding="utf-8") as f:
@@ -185,8 +242,14 @@ def cmd_serve(a):
     import server
     cfg = core.load_config(a.config)
     _, path = open_db(a)
-    srv = server.make_server(path, cfg, a.host, a.port, verbose=a.verbose)
+    try:
+        srv = server.make_server(path, cfg, a.host, a.port, verbose=a.verbose, open_test=True if a.no_login else None)
+    except RuntimeError as e:
+        sys.exit(str(e))
     print(f"Serving on http://{a.host}:{a.port}  (database {path}).  Ctrl+C to stop.")
+    if srv.open_test:
+        print("*** TEST MODE: ALL LOGINS ARE OFF. Anyone who can reach this address can read, send and approve results. ***\n"
+              "    Agents can open /agent.html#<station code>, e.g. /agent.html#0001-001. Only for trying things out on this device.")
     print("Admin upload page: " + ("ON at /admin.html" if srv.admin_token else "off (set KT_ADMIN_TOKEN to enable)"))
     print("Private party tally: " + (f"ON for {srv.party} (sign-in required; party code '{srv.party_code or 'NOT SET'}')" if srv.party else "off (public)"))
     print("Text messages: " + ("ON at /api/sms" if srv.sms_secret else "off (set KT_SMS_SECRET to enable)"))
@@ -267,6 +330,9 @@ def main():
     s = sub.add_parser("backup"); s.add_argument("folder", nargs="?"); s.set_defaults(fn=cmd_backup)
     s = sub.add_parser("stations"); s.add_argument("election"); s.add_argument("file"); s.set_defaults(fn=cmd_stations)
     s = sub.add_parser("agents"); s.add_argument("election"); s.add_argument("out"); s.add_argument("--roster"); s.set_defaults(fn=cmd_agents)
+    s = sub.add_parser("check-stations"); s.add_argument("election"); s.add_argument("file"); s.set_defaults(fn=cmd_check_stations)
+    s = sub.add_parser("staff"); s.add_argument("election"); s.add_argument("name"); s.add_argument("--role", default="reviewer", choices=["reviewer", "clerk"]); s.add_argument("--revoke", action="store_true"); s.set_defaults(fn=cmd_staff)
+    s = sub.add_parser("links"); s.add_argument("election"); s.add_argument("roster"); s.add_argument("out"); s.add_argument("--base", required=True, help="the address agents will open, e.g. https://tally.example.org"); s.set_defaults(fn=cmd_links)
     s = sub.add_parser("rehearse"); s.add_argument("election", nargs="?", default="tx2027"); s.add_argument("--from-election", default="ke2022")
     s.add_argument("--per-station", type=int, default=400); s.add_argument("--out"); s.set_defaults(fn=cmd_rehearse)
     sub.add_parser("verify-tx").set_defaults(fn=cmd_verify_tx)
@@ -277,7 +343,7 @@ def main():
     s = sub.add_parser("official"); s.add_argument("election"); s.add_argument("file"); s.add_argument("--source", required=True); s.set_defaults(fn=cmd_official)
     s = sub.add_parser("dispute"); s.add_argument("election"); s.add_argument("place"); s.add_argument("out"); s.set_defaults(fn=cmd_dispute)
     s = sub.add_parser("wipe-personal"); s.add_argument("election"); s.add_argument("--yes", action="store_true"); s.set_defaults(fn=cmd_wipe)
-    s = sub.add_parser("serve"); s.add_argument("--host", default="127.0.0.1"); s.add_argument("--port", type=int, default=8080)
+    s = sub.add_parser("serve"); s.add_argument("--no-login", action="store_true", help="TEST MODE: switch every login off (127.0.0.1 only)"); s.add_argument("--host", default="127.0.0.1"); s.add_argument("--port", type=int, default=8080)
     s.add_argument("--verbose", action="store_true"); s.set_defaults(fn=cmd_serve)
     a = p.parse_args()
     a.fn(a)

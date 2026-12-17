@@ -127,10 +127,35 @@ chain intact. During the flood the public live/summary refresh had p95 of 1.3 s.
 this over hours, so the capacity is well above the need. This does not test real phones, real networks or
 a server on the internet.
 
+Seat by seat (`--staged`, 20,000 stations x 6 seats = 120,000 submissions, same machine): all accepted, 0 errors, steady 540 submissions per
+second for the whole run (p50 168 ms, p95 200 ms), every seat's national total equal to the sum sent, hash chain intact. A first run exposed a
+missing index (the rate fell as the log grew); it is fixed and the run above is after the fix. The full 55,974 x 6 run was not repeated after the fix.
+
 Deploying for real: this must run on an internet-facing server behind an HTTPS proxy (not on a phone in Termux).
 SQLite with one writer suits this volume; if you want several app servers, move to PostgreSQL. Store photos in
 object storage (55,000 photos at 200 KB is about 11 GB). The agent page needs a decision on identity (how codes
 are handed out and revoked), and SMS/USSD for stations with no data is not built.
+
+## Sending results seat by seat, President first
+
+Counting at a station takes hours and each seat has its own Form 34A, so agents send **one seat at a time**: President, then Governor,
+Senator, Woman Representative, MP and MCA, each with its own photo as soon as that count is done. Each seat is checked, counted, compared and
+corrected on its own, so the President totals move without waiting for the other five. On the agent page every seat is a card with a status
+chip (next / counted / with reviewer / waiting for signal); numbers already typed in other cards are kept when one seat is sent.
+
+* Sending a seat out of order is **allowed but flagged** ("sent out of order: MP before Governor") for the command centre. It is not held.
+* Seats sent separately are still compared with each other (ballots cast per seat should be about the same), using the seats already counted.
+* Sending a seat again with different numbers is held for a reviewer ("changed after accept") and replaces only that seat when approved.
+* The public live bar follows the President count; the other seats' counts are shown beneath it. A station counts as reporting once its President is in.
+* Text messages work the same way: `KT P=120,90,5,3` for the President, later `KT G=...`; the reply says which seats are still to send.
+* `python tools/loadtest.py ... --staged` tests it as it will happen: six submissions per station.
+
+## Test mode: no logins
+
+For trying the system out on one device: `python manage.py --config config.lmm.json serve --no-login`. Every login is off: results, command centre
+and reviewer pages open without codes, agents open `/agent.html#<station code>` (for example `#0001-001`) instead of a secret code, reviewers
+need no name, and the send limit is lifted. It refuses to run on anything but 127.0.0.1, and every page shows an orange TEST MODE bar. It is
+for practice only: with it on, anyone who can reach the address can read, send and approve results. Never use it for real results.
 
 ## Party parallel tally (e.g. Linda Mwananchi Movement)
 
@@ -167,3 +192,13 @@ call-centre screen (a clerk can use the agent page with the station's code), and
   should move to Postgres behind a queue.
 * The official tally is the IEBC's legal mandate. Present this as an independent or parallel tally unless you
   have an agreement with them.
+
+
+## Reviewers, call centre, sign-in codes, USSD (v12)
+- **Own codes for reviewers and clerks:** `python manage.py staff ELECTION "Name" --role reviewer` (or `--role clerk`). A reviewer's decisions are recorded under the name on their code. The admin token still works but only the admin token can load data.
+- **Pull back a counted entry:** on the reviewer page choose Show: Counted, then "Pull back this entry" with a reason. The entry becomes "Not accepted", any entry it had replaced counts again, and the station's numbers are rebuilt. Nothing is deleted; the audit trail shows who and why.
+- **Call centre:** `/callcentre.html`. A clerk enters the station code and their clerk code, then types in what the agent reads out. Entries are flagged as phone entries and carry the clerk's name.
+- **Agent links:** `python manage.py links ELECTION roster.csv links.csv --base https://your-address` makes one link per agent (and a WhatsApp link if a phone is given).
+- **Sign in by text code:** set `KT_SMS_OUT_URL` (and `KT_SMS_OUT_KEY`) to your SMS gateway; the server POSTs `{"to","text"}`. The agent enters their registered phone number and the 6-digit code.
+- **USSD:** point your gateway at `POST /api/ussd` (fields `sessionId`, `phoneNumber`, `text`; same `KT_SMS_SECRET`).
+- **Before real use:** `python manage.py check-stations`, `python deploy/preflight.py`, and `docs/FIELD_REHEARSAL.md`. The SMS gateway, USSD and text-code sign-in have been tested only against simulated gateways.

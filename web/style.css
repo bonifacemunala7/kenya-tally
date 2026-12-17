@@ -127,3 +127,14 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 6px; font-size: .
 .logoimg { height: 56px; width: auto; max-width: 90px; object-fit: contain; display: block; }
 .scroll { overflow-x: auto; }
 .scroll th, .scroll td { white-space: nowrap; padding-right: 14px; }
+
+/* seat-by-seat sending */
+.seathead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chip { font-size: .78rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: transparent; }
+.chip:empty { display: none; }
+.c-next { background: var(--accent); color: #fff; }
+.c-accepted { background: #d8f1e0; color: #11602c; }
+.c-held, .c-wait { background: #fdf0cc; color: #6b4b00; }
+.c-rejected { background: #fbdcdc; color: #8a1d1d; }
+.seatsline { flex-basis: 100%; }
+.testbar { background: #b45309; color: #fff; text-align: center; font-size: .85rem; font-weight: 700; padding: 6px 12px; }

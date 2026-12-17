@@ -2,9 +2,10 @@
 
 The agent texts one short message; a gateway (Africa's Talking, Twilio, a local aggregator, a modem) POSTs it to /api/sms.
 
-    KT P=120,90,5,3 G=88,70,12,4 S=... W=... M=... C=...
+    KT P=120,90,5,3            (President first, as soon as that count is done)
+    KT G=88,70,12,4            (then Governor, and so on: S, W, M, C)
 
-Each seat is a letter, then the votes for the candidates IN BALLOT ORDER, then the rejected ballots as the last number.
+Seats may be sent one at a time in that order, or several together (KT P=... G=... S=...). Each seat is a letter, then the votes for the candidates IN BALLOT ORDER, then the rejected ballots as the last number.
 `KT LIST` replies with the ballot order for the sender's station. A station code may follow KT (`KT 0001-001 P=...`);
 it is required only when one phone number is registered to more than one station.
 
@@ -122,23 +123,24 @@ def handle(con, sender, text, msg_id=""):
         if station and station.upper() != agent["scode"].upper():
             raise core.DataError(f"This number is registered to {agent['scode']}, not {station}.")
         transmit.check_rate(agent["id"])
-        results = {}
+        if not seats:
+            raise core.DataError("No numbers found. " + HELP)
+        results = {}                                                   # any seats may be sent; one at a time, President first, is normal
         for code, _n, cl in races:
-            if not cl:
-                continue
-            if code not in seats:
-                raise core.DataError("Missing seat " + next(k for k, v in letters(races).items() if v == code) + ". " + HELP)
-            results[code] = {"votes": {str(c["id"]): v for c, v in zip(cl, seats[code]["votes"])}, "rejected": seats[code]["rejected"]}
+            if cl and code in seats:
+                results[code] = {"votes": {str(c["id"]): v for c, v in zip(cl, seats[code]["votes"])}, "rejected": seats[code]["rejected"]}
         norm = re.sub(r"\s+", " ", text.strip().upper())
         idem = "sms-" + hashlib.sha256((phone + "|" + norm).encode()).hexdigest()[:24]
         res = transmit.submit(con, agent, {"idem": idem, "results": results, "via": "sms"}, None)
         lm = {v: k for k, v in letters(races).items()}
         sums = " ".join(f"{lm[c]}:{sum(r['votes'].values()) + r['rejected']}" for c, r in results.items())
         reg = f" of {agent['sreg']} registered" if agent["sreg"] else ""
+        todo = [lm[c] for c, _n, cl in races if cl and c not in transmit.effective(con, agent["station_id"]) and c not in results]
+        left = f" Still to send: {' '.join(todo)}." if todo else " All seats sent."
         if res["status"] == "accepted":
-            reply = f"OK #{res['id']} {agent['scode']} counted{' (already received)' if res['duplicate'] else ''}. Ballots per seat {sums}{reg}."
+            reply = f"OK #{res['id']} {agent['scode']} counted{' (already received)' if res['duplicate'] else ''}. Ballots per seat {sums}{reg}.{left}"
         else:
-            reply = f"Received #{res['id']} {agent['scode']}, held for a reviewer: " + "; ".join(res["reasons"][:2])[:200]
+            reply = f"Received #{res['id']} {agent['scode']}, held for a reviewer: " + "; ".join(res["reasons"][:2])[:180] + left
         _log(con, phone, agent, agent["election_id"], text, res["status"], reply)
         return reply
     except transmit.RateError as e:
@@ -149,3 +151,62 @@ def handle(con, sender, text, msg_id=""):
         reply = str(e)
         _log(con, phone, agent, agent["election_id"] if agent else None, text, "refused", reply)
         return reply
+
+
+# --------------------------------------------------------------------------- USSD (Africa's Talking style: sessionId, phoneNumber, text)
+def _cut(s, n=14):
+    return s if len(s) <= n else s[:n - 1] + "."
+
+
+def ussd(con, phone, session, text):
+    """One USSD turn. `text` is everything the person has typed so far, joined by '*'. Returns 'CON ...' (keep the menu open)
+    or 'END ...'. Call with the write lock held. Stateless: the gateway repeats the whole text each turn.
+    Menu: 1 send a seat (pick the seat, type each candidate's votes then the rejected ballots, confirm) | 2 what is counted."""
+    p = transmit.norm_phone(phone)
+    rows = _agents_for_phone(con, p, None) if p else []
+    if not rows:
+        return "END This number is not registered to a polling station. Use the web form or ask your coordinator."
+    agent = rows[0]
+    races = [(c, n, cl) for c, n, cl in transmit._station_races(con, agent) if cl]
+    lm = {v: k for k, v in letters(races).items()}
+    have = transmit.effective(con, agent["station_id"])
+    parts = [x.strip() for x in (text or "").split("*")] if text else []
+    head = f"{agent['scode']} {_cut(agent['sname'], 20)}"
+    if not parts:
+        return f"CON {head}\n1 Send results\n2 What is counted"
+    if parts[0] == "2":
+        done = " ".join(lm[c] for c, _n, _cl in races if c in have) or "none"
+        todo = " ".join(lm[c] for c, _n, _cl in races if c not in have) or "none"
+        return f"END Counted: {done}\nStill to send: {todo}"
+    if parts[0] != "1":
+        return "END Not understood. Dial again."
+    if len(parts) == 1:
+        menu = "\n".join(f"{i} {_cut(n, 16)}{' (sent)' if c in have else ''}" for i, (c, n, _cl) in enumerate(races, 1))
+        return "CON Which seat?\n" + menu
+    if not parts[1].isdigit() or not 1 <= int(parts[1]) <= len(races):
+        return "END Not a seat on the list. Dial again."
+    code, name, cands = races[int(parts[1]) - 1]
+    answers = parts[2:]
+    if any(not a.isdigit() or len(a) > 7 for a in answers[:len(cands) + 1]):
+        return "END Numbers only. Dial again."
+    if len(answers) <= len(cands):
+        i = len(answers)
+        what = f"{_cut(cands[i]['name'])} votes?" if i < len(cands) else "Rejected ballots?"
+        return f"CON {_cut(name, 12)} {i + 1}/{len(cands) + 1}\n{what}"
+    nums = [int(a) for a in answers[:len(cands) + 1]]
+    total = sum(nums)
+    if len(answers) == len(cands) + 1:
+        lines = ", ".join(f"{_cut(c['name'], 8)} {v}" for c, v in zip(cands, nums[:-1]))
+        return f"CON {_cut(name, 10)}: {lines}, rej {nums[-1]} (total {total})\n1 Send\n2 Cancel"
+    if answers[len(cands) + 1] != "1":
+        return "END Cancelled. Nothing was sent."
+    transmit.check_rate(agent["id"])
+    results = {code: {"votes": {str(c["id"]): v for c, v in zip(cands, nums[:-1])}, "rejected": nums[-1]}}
+    idem = "ussd-" + hashlib.sha256(f"{p}|{session}|{code}|{nums}".encode()).hexdigest()[:24]
+    res = transmit.submit(con, agent, {"idem": idem, "results": results, "via": "ussd"}, None)
+    todo = [lm[c] for c, _n, _cl in races if c not in transmit.effective(con, agent["station_id"]) and c != code]
+    left = f" Still to send: {' '.join(todo)}." if todo else " All seats sent."
+    msg = (f"Counted (#{res['id']}).{left}" if res["status"] == "accepted"
+           else f"Received (#{res['id']}), held for a reviewer.{left}")
+    _log(con, p, agent, agent["election_id"], f"USSD {code} {nums}", res["status"], msg)
+    return "END " + msg

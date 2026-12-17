@@ -111,7 +111,8 @@ class TestFlow(Base):
         ag = self.agent("S1")
         good = self.body(ag, "idem-0001")
         bad = []
-        b = json.loads(json.dumps(good)); del b["results"]["mp"]; bad.append(b)                          # missing seat
+        b = json.loads(json.dumps(good)); b["results"] = {}; bad.append(b)                                    # no seat at all
+        b = json.loads(json.dumps(good)); b["results"]["dogcatcher"] = b["results"]["mp"]; bad.append(b)       # not a seat here
         b = json.loads(json.dumps(good)); b["results"]["mp"]["votes"].popitem(); bad.append(b)           # missing candidate
         b = json.loads(json.dumps(good)); b["results"]["mp"]["votes"][next(iter(b["results"]["mp"]["votes"]))] = "12x"; bad.append(b)
         b = json.loads(json.dumps(good)); b["results"]["mp"]["rejected"] = -1; bad.append(b)
@@ -288,7 +289,7 @@ class TestHTTP(Base):
         self.assertEqual(self.call("POST", "/api/agent/submit", {"idem": "http-0001", "results": {}}, "wrong")[0], 401)
         code, out = self.call("POST", "/api/agent/submit", {"idem": "http-0001", "results": {}}, self.tokens["S1"])
         self.assertEqual(code, 422)
-        self.assertIn("missing results", out["error"])
+        self.assertIn("at least one seat", out["error"])
         self.assertEqual(self.call("GET", "/api/admin/held?election=t27")[0], 401)
 
     def test_reviewer_endpoints(self):

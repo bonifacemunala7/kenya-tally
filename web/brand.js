@@ -15,7 +15,15 @@
       logo.textContent = ""; logo.classList.add("hasimg"); logo.append(img);
     } else if (app.logo_text) logo.textContent = app.logo_text;
   }
-  if (cfg.party && cfg.party.name && !document.querySelector(".partybar")) {
+  if (cfg.test_mode && !document.querySelector(".testbar")) {
+    const t = document.createElement("div");
+    t.className = "testbar";
+    t.textContent = "TEST MODE: logins are off. For trying things out on this device only.";
+    document.body.prepend(t);
+    const code = document.querySelector("#token");
+    if (code && location.pathname.endsWith("agent.html")) code.placeholder = "a station code, e.g. 0001-001";
+  }
+  if (cfg.party && cfg.party.name && cfg.party.private !== false && !document.querySelector(".partybar")) {
     const bar = document.createElement("div");
     bar.className = "partybar";
     bar.textContent = cfg.party.name + " · private party tally · not an official result";

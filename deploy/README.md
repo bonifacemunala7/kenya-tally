@@ -15,3 +15,6 @@ on a spare server well before election day and fix anything that differs on your
 
 Why SQLite is still fine: it handled all 55,974 stations reporting in about three minutes on a small machine. If you want several
 application servers, move to PostgreSQL; that is a code change, not a setting.
+
+## Before going live
+Run `python deploy/preflight.py --url https://YOUR-ADDRESS` and fix every FAIL. Then follow `docs/FIELD_REHEARSAL.md` with real phones.
