@@ -235,5 +235,39 @@ class TestLinks(Staged):
         self.assertEqual(transmit.agent_for_token(self.con, tok)["scode"], "S1")
 
 
+class TestQrAndGuide(Staged):
+    def test_qr_shape(self):
+        import qr
+        m = qr.matrix("https://tally.example.org/agent.html#abcDEF123456")
+        n = len(m)
+        self.assertEqual((n - 17) % 4, 0)
+        for r0, c0 in ((0, 0), (0, n - 7), (n - 7, 0)):                       # three finder patterns
+            self.assertTrue(all(m[r0][c0 + i] and m[r0 + 6][c0 + i] and m[r0 + i][c0] and m[r0 + i][c0 + 6] for i in range(7)))
+            self.assertFalse(m[r0 + 1][c0 + 1]); self.assertTrue(m[r0 + 3][c0 + 3])
+        self.assertEqual(qr.matrix("abc"), qr.matrix("abc"))
+        self.assertTrue(qr.svg("abc").startswith("<svg"))
+        with self.assertRaises(ValueError):
+            qr.matrix("x" * 300)
+
+    def test_guide_page(self):
+        import guide
+        path = os.path.join(self.dir.name, "l.csv")
+        with open(path, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["station_code", "station_name", "agent_name", "phone", "link"])
+            w.writerow(["S1", "School <b>one</b>", "Ann", "", "https://x.example.org/agent.html#TOKEN123456"])
+            w.writerow(["S2", "School two", "", "", "https://x.example.org/agent.html#TOKEN654321"])
+        text, n = guide.build(path, core.load_config(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config.lmm.json")),
+                              sms_number="22222", ussd="*384#", help_phone="0700")
+        self.assertEqual(n, 2)
+        self.assertEqual(text.count('class="page"'), 2)
+        self.assertIn("&lt;b&gt;one&lt;/b&gt;", text); self.assertNotIn("<b>one</b>", text)       # station names are escaped
+        self.assertIn("Mwongozo wa wakala", text); self.assertIn("22222", text); self.assertIn("<svg", text)
+        self.assertIn("Linda Mwananchi Movement", text)
+        empty = os.path.join(self.dir.name, "e.csv"); open(empty, "w").write("station_code,link\n")
+        with self.assertRaises(core.DataError):
+            guide.build(empty, {"races": []})
+
+
 if __name__ == "__main__":
     unittest.main()

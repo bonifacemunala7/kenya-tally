@@ -138,3 +138,14 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 6px; font-size: .
 .c-rejected { background: #fbdcdc; color: #8a1d1d; }
 .seatsline { flex-basis: 100%; }
 .testbar { background: #b45309; color: #fff; text-align: center; font-size: .85rem; font-weight: 700; padding: 6px 12px; }
+
+/* county progress bars (command centre) */
+.barchart { margin: 12px 0 16px; }
+.barrow { display: grid; grid-template-columns: minmax(70px, 26%) 1fr minmax(96px, auto); gap: 8px; align-items: center; font-size: .88rem; padding: 3px 0; }
+.barrow.strong { font-weight: 600; padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.barlabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bartrack { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.barfill { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+.barfill.low { background: #c26a00; }
+:root[data-theme="dark"] .barfill.low { background: #f0a43c; }
+.barval { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

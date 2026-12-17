@@ -14,6 +14,7 @@
   python manage.py check-stations ELECTION stations.csv               look a station list over before loading (loads nothing)
   python manage.py staff ELECTION NAME [--role reviewer|clerk] [--revoke]   a personal code for a reviewer or call-centre clerk
   python manage.py links ELECTION roster.csv out.csv --base URL       issue agents and write ready-to-send links/WhatsApp messages
+  python manage.py guide links.csv guide.html [--sms-number N --ussd-code C --help-phone P]   printable English + Kiswahili page per agent, with QR
   python manage.py rehearse [tx2027]      simulated election with ~55,000 stations and agents, for testing transmission
   python manage.py verify-tx              check the hash chain over every submission ever received
   python manage.py serve [--port 8080] [--host 127.0.0.1] [--no-login]     (--no-login: TEST MODE, no logins, this device only)
@@ -196,6 +197,20 @@ def cmd_links(a):
     print(f"wrote {len(tokens)} links to {a.out}. Each link IS that agent's secret: send each only to its own agent, then delete the file.")
 
 
+def cmd_guide(a):
+    import guide
+    cfg = core.load_config(a.config)
+    try:
+        text, n = guide.build(a.links, cfg, a.sms_number, a.ussd_code, a.help_phone, a.sample)
+    except (core.DataError, OSError, ValueError) as e:
+        sys.exit(str(e))
+    with open(a.out, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.chmod(a.out, 0o600)
+    print(f"wrote {n} one-page guides to {a.out}. Open it in a browser and print (or save as PDF). Every page holds that agent's "
+          f"secret link: print, hand out, then delete this file and {a.links}.")
+
+
 def _write_tokens(path, tokens):
     import csv
     with open(path, "w", newline="", encoding="utf-8") as f:
@@ -333,6 +348,9 @@ def main():
     s = sub.add_parser("check-stations"); s.add_argument("election"); s.add_argument("file"); s.set_defaults(fn=cmd_check_stations)
     s = sub.add_parser("staff"); s.add_argument("election"); s.add_argument("name"); s.add_argument("--role", default="reviewer", choices=["reviewer", "clerk"]); s.add_argument("--revoke", action="store_true"); s.set_defaults(fn=cmd_staff)
     s = sub.add_parser("links"); s.add_argument("election"); s.add_argument("roster"); s.add_argument("out"); s.add_argument("--base", required=True, help="the address agents will open, e.g. https://tally.example.org"); s.set_defaults(fn=cmd_links)
+    s = sub.add_parser("guide"); s.add_argument("links", help="the file written by `links`"); s.add_argument("out")
+    s.add_argument("--sms-number", default=""); s.add_argument("--ussd-code", default=""); s.add_argument("--help-phone", default="")
+    s.add_argument("--sample", action="store_true", help="stamp SAMPLE across each page"); s.set_defaults(fn=cmd_guide)
     s = sub.add_parser("rehearse"); s.add_argument("election", nargs="?", default="tx2027"); s.add_argument("--from-election", default="ke2022")
     s.add_argument("--per-station", type=int, default=400); s.add_argument("--out"); s.set_defaults(fn=cmd_rehearse)
     sub.add_parser("verify-tx").set_defaults(fn=cmd_verify_tx)

@@ -21,6 +21,26 @@ const table = (head, rows) => el("div", { class: "scroll" }, el("table", {},
   el("thead", {}, el("tr", {}, ...head.map(h => el("th", {}, h)))), el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map(c => el("td", {}, c == null ? "" : String(c))))))));
 const fail = (box, title, e) => box.replaceChildren(el("h2", {}, title), el("p", { class: e.status === 403 ? "sub" : "errmsg" }, e.message));
 
+/* Bars of how many stations have reported, county by county, slowest first, so the call centre knows where to chase. */
+function progressChart(d) {
+  const pct = c => c.stations ? Math.round(100 * c.reporting / c.stations) : 0;
+  const all = d.counties.filter(c => c.stations > 0);
+  if (!all.length) return null;
+  const total = d.stations, done = d.stations - d.silent, overall = total ? Math.round(100 * done / total) : 0;
+  const rows = all.slice().sort((a, b) => pct(a) - pct(b) || b.silent - a.silent).slice(0, 15);
+  const bar = (label, p, text, strong) => {
+    const fill = el("span", { class: "barfill" + (p < 25 ? " low" : "") });
+    fill.style.width = Math.max(p, p ? 1 : 0) + "%";          // set through the DOM: the page's security policy blocks style="" attributes
+    return el("div", { class: "barrow" + (strong ? " strong" : ""), role: "img", "aria-label": `${label}: ${text}` },
+      el("span", { class: "barlabel" }, label), el("span", { class: "bartrack" }, fill), el("span", { class: "barval" }, text));
+  };
+  return el("div", { class: "barchart" },
+    el("h3", {}, "Reporting by county: slowest first"),
+    bar("All stations", overall, `${overall}% · ${fmt(done)} of ${fmt(total)}`, true),
+    ...rows.map(c => bar(c.county, pct(c), `${pct(c)}% · ${fmt(c.reporting)} of ${fmt(c.stations)}`)),
+    all.length > rows.length ? el("p", { class: "sub" }, `Showing the ${rows.length} slowest of ${all.length} counties.`) : null);
+}
+
 async function silent(county) {
   const box = $("#silent");
   try {
@@ -37,6 +57,7 @@ async function silent(county) {
     pick.addEventListener("change", () => silent(pick.value));
     box.replaceChildren(el("h2", {}, `Not reporting yet: ${fmt(d.silent)} of ${fmt(d.stations)} stations`),
       el("p", { class: "sub" }, "Stations with no counted result. A station marked 'held' has sent numbers that a reviewer must check."),
+      progressChart(d),
       el("p", {}, pick, " ", dl),
       table(["County", "Stations", "Reporting", "Silent"], d.counties.slice(0, 12).map(c => [c.county, fmt(c.stations), fmt(c.reporting), fmt(c.silent)])),
       el("h3", {}, "Stations to chase"),
